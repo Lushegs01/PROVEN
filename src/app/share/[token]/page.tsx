@@ -1,0 +1,5 @@
+import {notFound} from 'next/navigation';
+import {database,configured} from '@/lib/supabase/server';
+import {Logo,Badge} from '@/components/ui';
+export const dynamic='force-dynamic';
+export default async function Shared({params}:{params:Promise<{token:string}>}){if(!configured())notFound();const {token}=await params;if(!/^[a-f0-9]{64}$/.test(token))notFound();const db=await database();const {data,error}=await db.rpc('read_share',{token});if(error||!data)notFound();return <main id="main" className="public-profile"><Logo/><header><p className="eyebrow">SHARED PROFESSIONAL RECORD</p><h1>{data.profile.full_name}</h1><p>{data.profile.headline}</p><p>{data.profile.bio}</p></header><div className="notice">This restricted link includes only the records selected by its owner. Access may expire or be revoked at any time.</div>{data.records.map((r:{id:string;title:string;status:string;description:string;contribution:string})=><article key={r.id} className="list-card"><Badge status={r.status}/><h2>{r.title}</h2><p>{r.description}</p><p style={{marginTop:15}}>Personal contribution: {r.contribution}</p></article>)}</main>}

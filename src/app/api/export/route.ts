@@ -1,0 +1,4 @@
+import {NextResponse} from 'next/server';
+import {authenticated} from '@/lib/supabase/server';
+import {failure,checked} from '@/lib/http';
+export async function GET(){try{const {db,user}=await authenticated();const tables=['profiles','affiliations','journey_records','profile_skills','credentials','assessment_submissions','applications','data_requests','privacy_preferences'] as const;const result:Record<string,unknown>={exported_at:new Date().toISOString(),format:'PROVEN professional passport v1'};await Promise.all(tables.map(async table=>{const key=table==='profiles'?'id':table==='credentials'?'subject_id':'user_id';result[table]=checked(await db.from(table).select('*').eq(key,user.id)).data}));return new NextResponse(JSON.stringify(result,null,2),{headers:{'Content-Type':'application/json','Content-Disposition':'attachment; filename="proven-professional-passport.json"','Cache-Control':'no-store'}})}catch(e){return failure(e)}}

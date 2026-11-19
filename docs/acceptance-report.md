@@ -1,0 +1,77 @@
+# Engineering and acceptance report
+
+Date: 15 November 2026, Africa/Lagos.
+
+**Release decision: NOT ACCEPTED FOR PRODUCTION.** This is a substantial integrated pilot implementation. It is not the complete production platform described by the master prompt. Missing integrations and unfinished requirements are explicit below. The referenced PRD PDF was not supplied; no claim of PDF compliance is made.
+
+## Observed checks
+
+| Check | Observed result | Limits |
+|---|---|---|
+| Strict TypeScript | Passed | Does not establish live service correctness. |
+| Production build | Passed using Next.js 16.4.6 Webpack | Turbopack later failed compiler subprocess startup; package scripts use supported Webpack instead. |
+| Vitest | 22 tests passed | Input integrity, competency distinctions, stage transitions and actual ES256 cryptography. |
+| PostgreSQL migrations | All five ordered migrations and reference seed passed on PostgreSQL 18 | Isolated workspace cluster, with local Auth/Storage schema shims. |
+| SQL acceptance suite | Passed | Actual RLS, function privileges, scoped verification, revision retention, sharing, revocation status, recruitment and rights submission. |
+| SQL extended suite | Passed | Assessment identity/version/rubric, immutable results, interrupted upload rejection, unscanned file isolation, duplicate job prevention, audit hashes and exact revoked bearer token. |
+| Playwright | 10 tests passed, desktop Chrome and mobile Chromium viewport | Preview/unconfigured behavior, navigation, form preservation, unavailable cryptography, FAQ, no horizontal page overflow across core pages. Not live signed-in product acceptance. |
+| Browser visual review | Landing and student workspace inspected | No full formal accessibility audit. Responsive screenshots retained in `.local/screenshots`. |
+| Worker/seed syntax | Node syntax checks passed | No external provider calls configured or tested. |
+
+The first Playwright run failed four checks: a real origin mismatch under Next's request host normalization, an ambiguous alert locator and a FAQ exact-text locator including a nested plus sign. Origin handling and selectors were fixed; the final rerun passed all ten tests. Unit test temporary-cache permission errors were resolved by using a checkout-local temp directory.
+
+## Mandatory acceptance scenarios
+
+None of these is labelled a full release pass without the complete configured browser journey.
+
+| # | Journey | Evidence obtained | Remaining acceptance work |
+|---|---|---|---|
+| 1 | Registration and affiliation | SQL Auth-user trigger produces private profile; non-partner affiliation is provisional; Auth routes built | Real signup, email delivery, contact confirmation, profile and institution onboarding against Supabase. |
+| 2 | Professional journey | SQL create/revise/evidence relationship; client validation and failed-save preservation | Signed-in create/upload/skill-link/publish browser journey. |
+| 3 | Verification | SQL assigned verifier approval, attribution/rationale/method, isolation and history passed | Two real organisation memberships, real evidence inspection and rejection/more-information paths in browser. |
+| 4 | Credential issuance/check | Real ES256 unit signatures and tamper/wrong-key tests; SQL authorised registration | Configure issuer keys and complete a signed live issuance through API and checker. SQL fixture uses an explicitly test-only envelope and is rolled back. |
+| 5 | Revocation | SQL status checker returns revoked and retains issuance history | Live issuance → revocation → independent HTTP cryptographic check. |
+| 6 | Assessment | SQL create/version/assign/submit/evaluate retains identified assessor, rubric, score, date, feedback; result mutation denied | Complete assessor/student browser paths and dispute resolution. |
+| 7 | Employer recruitment | SQL application transaction, consent scope, notification and duplicate prevention | Verified live employer publishing and eligible student's full browser application. |
+| 8 | Recruiter workflow | SQL shortlisted → interview invited → completed → offered → hired, histories retained | Live talent search, candidate evidence access, shortlist and notifications; richer required search filters remain unimplemented. |
+| 9 | Privacy/sharing | SQL exact scope and exact revoked-token denial passed | Real shared link browser validation and privacy settings changes. Previously minted signed file URLs last up to 60 seconds; link pages expose no files. |
+| 10 | Institutional isolation | SQL other-organisation claim/request reads denied | Repeat against real Supabase JWTs, PostgREST and Storage. |
+| 11 | Role escalation | SQL client membership insertion and status-field edits denied | Adversarial real client requests and external security review. |
+| 12 | Failed uploads/retries | SQL missing upload never confirms; duplicate completion gives one scan job; unscanned object read denied | Real interrupted Storage upload, scanner verdicts, MIME/hash attacks and file cleanup. Current retry creates a fresh upload attempt. |
+| 13 | Multi-role accounts | SQL verifier+issuer identity cannot inherit unrelated recruiter tenant rights | Real browser session with two authorised memberships and negative cross-scope cases. |
+| 14 | Data-subject rights | SQL request persists; UI access/correction/deletion/dispute submissions and export adapter implemented | Live staff review/resolution, legally reviewed deletion/retention execution and complete export scope. |
+
+## Unconfigured external dependencies
+
+- Supabase project URL/public key, live Auth/SMTP and private Storage service.
+- Supabase service-role adapter for signing registration and background work.
+- Real organisations, reviewed authority sources and staff memberships.
+- Scanner endpoint and processor approval; files remain unscanned without it.
+- Transactional sender credentials/domain and delivery/bounce processing.
+- Signing/public keys, trusted issuer URI, managed key custody and rotation.
+- Production host, canonical HTTPS origin, monitoring, backup/PITR and scheduled workers.
+
+## Unfinished product/operational work
+
+These are engineering gaps, not features silently excluded from the requested initial scope:
+
+1. Dedicated onboarding wizard; richer independently editable profile sections, photo management and professional link editing. Current education adds provisional historical affiliations but has no browser verification/transfer/correction management.
+2. Institution/department/programme directory administration and documented affiliation verification UI. No authoritative recognition data has been invented. The SQL reference model exists; operational data is not populated.
+3. Organisation supporting-document collection, team email invitations, membership removal and a fully separate institution analytics/admin workflow. Current scoped staff grants and organisation review use operator-provided IDs. The organisation metrics RPC exists but comprehensive role-specific analytics screens do not.
+4. Competency classification derived across every evidence/assessment/credential relationship. Current skills UI correctly labels selected skills self-reported; assessment results stay separate. Assessment-to-credential mapping and fine-grained result sharing require completion.
+5. Full talent filters by skills, discipline, institution, location, experience, credentials and shared assessment results. Current keyword discovery searches opted-in professional headlines; no ranking or matching claim is made. Saved-search and subscription schema exists without commercial entitlement enforcement/UI.
+6. Rich opportunity editing, required-document collection, eligibility checks beyond published explanatory text, recruitment note collaboration and candidate evidence review integrated directly into employer views. No automated eligibility or hiring decision is made.
+7. Cursor pagination beyond current bounded list queries, fuller notification coverage (deadlines/profile completion/upload outcomes), provider webhooks, admin failed-job tooling and retry/resume cleanup.
+8. Standard VC context/schema/status publication, multi-issuer keys, KMS integration, key rotation and independent wallet conformance. Current ES256/JWS checker is real but platform-specific; W3C interoperability is a target, not certified functionality.
+9. Complete data-rights operator interface/execution, retention jobs, formal consent receipts and approved legal/operator contact notices. SQL resolution function is available; UI request submission alone is not full rights fulfilment.
+10. Full PWA offline route/service-worker behavior. A web manifest, responsive layout, connection indicator and retained-on-failure forms exist; sensitive records are not cached offline.
+11. Formal WCAG 2.2 AA audit, penetration test, CSP integration, load testing against an agreed pilot workload, availability monitoring and backup/restore drill. No p95/SLO or compliance claims are made.
+
+## Next execution order
+
+1. Supply the missing PRD and reconcile any additional acceptance criteria.
+2. Connect an isolated Supabase staging project; apply migrations and reference seed; configure Auth redirects/email and provision reviewed test authority.
+3. Complete the unfinished workflows above while running the corresponding live acceptance journeys; maintain explicit tenant negative tests.
+4. Configure scanner/email/signing adapters and repeat failure/retry, cryptographic lifecycle and privacy tests through actual HTTP/Storage paths.
+5. Complete legal, accessibility, security, load and recovery reviews; record every full acceptance outcome.
+6. Deploy private staging first. Authorise production release only after all critical journeys pass. No platform has been published from this workspace.

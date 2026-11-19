@@ -1,0 +1,4 @@
+import Link from 'next/link';
+import {Logo} from '@/components/ui';
+import {CredentialChecker} from '@/components/credential-checker';
+export default async function Verify({searchParams}:{searchParams:Promise<{id?:string}>}){const {id}=await searchParams;return <main id="main" className="public-profile"><Logo/><header><p className="eyebrow">TRUST, WITH A TRACEABLE SOURCE</p><h1>Check a credential.</h1><p>Validate the signature, issuer, subject binding, validity period and current online status. A successful signature check alone does not prove the claim is true.</p></header><CredentialChecker initialId={id}/><p className="muted" style={{fontSize:11,marginTop:25}}>This checker trusts configured PROVEN issuer keys. Its online status method is platform-specific; broad wallet interoperability requires further conformance work.</p><Link className="text-link" href="/" style={{marginTop:25}}>Back to PROVEN ↗</Link></main>}

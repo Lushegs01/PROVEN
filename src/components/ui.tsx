@@ -1,0 +1,8 @@
+import Link from 'next/link';
+import {ArrowUpRight,Check,ShieldCheck} from 'lucide-react';
+import {statusDescriptions,statuses} from '@/lib/domain';
+export function Logo({light=false}:{light?:boolean}){return <Link href="/" className={`logo ${light?'light':''}`} aria-label="Proven home"><span className="logo-icon"><Check size={23} strokeWidth={3}/></span>proven<span className="logo-dot">.</span></Link>}
+export function Badge({status}:{status:string}){const known=statuses.includes(status as typeof statuses[number]);return <span className={`badge ${status==='Verified'?'verified':status.includes('Pending')?'pending':''}`} title={known?statusDescriptions[status as typeof statuses[number]]:undefined}>{status==='Verified'&&<ShieldCheck size={13}/>}<span>{status}</span></span>}
+export function SectionHeading({eyebrow,title,description,action}:{eyebrow?:string;title:string;description?:string;action?:React.ReactNode}){return <div className="section-heading"><div>{eyebrow&&<p className="eyebrow">{eyebrow}</p>}<h1>{title}</h1>{description&&<p className="muted">{description}</p>}</div>{action}</div>}
+export function Empty({title,description,href,label}:{title:string;description:string;href?:string;label?:string}){return <div className="empty"><div className="empty-mark"><ShieldCheck size={26}/></div><h3>{title}</h3><p>{description}</p>{href&&<Link className="button secondary" href={href}>{label}<ArrowUpRight size={16}/></Link>}</div>}
+export function DateLabel({date}:{date:string}){return <time dateTime={date}>{new Intl.DateTimeFormat('en-NG',{month:'short',year:'numeric',timeZone:'Africa/Lagos'}).format(new Date(date))}</time>}

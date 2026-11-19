@@ -1,0 +1,3 @@
+import {workspace} from '@/lib/workspace';
+import {Empty,SectionHeading} from '@/components/ui';
+export default async function Shortlists(){const w=await workspace();const rows=w.demo?[]:(await w.db!.from('shortlists').select('*').limit(50)).data||[];return <><SectionHeading title="Shortlists" description="Organisation-scoped candidate lists and recruitment notes."/>{rows.length?rows.map(s=><article key={s.id} className="list-card"><h2>Candidate {s.user_id}</h2><p>{s.notes}</p><p>Organisation {s.organisation_id}</p></article>):<Empty title="No candidates shortlisted" description="Find an opted-in professional introduction in Talent Discovery and add the candidate to your organisation’s shortlist." href="/workspace/employer" label="Discover talent"/>}</>}

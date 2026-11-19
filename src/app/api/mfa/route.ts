@@ -1,0 +1,6 @@
+import {NextResponse} from 'next/server';
+import {z} from 'zod';
+import {authenticated} from '@/lib/supabase/server';
+import {sameOrigin,failure,checked} from '@/lib/http';
+export async function GET(){try{const {db}=await authenticated();const {data}=checked(await db.auth.mfa.listFactors());return NextResponse.json({factors:data?.totp.map(f=>({id:f.id,status:f.status,friendly_name:f.friendly_name}))||[]},{headers:{'Cache-Control':'no-store'}})}catch(e){return failure(e)}}
+export async function POST(request:Request){try{sameOrigin(request);const input=z.discriminatedUnion('action',[z.object({action:z.literal('enroll')}),z.object({action:z.literal('verify'),factor_id:z.uuid(),code:z.string().regex(/^\d{6}$/)})]).parse(await request.json());const {db}=await authenticated();if(input.action==='enroll'){const {data}=checked(await db.auth.mfa.enroll({factorType:'totp',friendlyName:'PROVEN authenticator'}));if(!data)throw new Error('Enrollment unavailable');return NextResponse.json({id:data.id,qr_code:data.totp.qr_code},{headers:{'Cache-Control':'no-store'}})}const {data}=checked(await db.auth.mfa.challengeAndVerify({factorId:input.factor_id,code:input.code}));if(!data)throw new Error('Verification failed');return NextResponse.json({ok:true},{headers:{'Cache-Control':'no-store'}})}catch(e){return failure(e)}}

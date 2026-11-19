@@ -1,0 +1,5 @@
+import {workspace} from '@/lib/workspace';
+import {SectionHeading,Empty,DateLabel} from '@/components/ui';
+import {SimpleAction} from '@/components/forms';
+import Link from 'next/link';
+export default async function Notifications(){const w=await workspace();const rows=w.demo?[]:(await w.db!.from('notifications').select('*').eq('user_id',w.user!.id).order('created_at',{ascending:false}).limit(50)).data||[];return <><SectionHeading title="Notifications" description="Decisions, applications and important updates in one place."/>{rows.length?rows.map(n=><article className="list-card" key={n.id}><div className="list-card-top"><span>{n.read_at?'Read':'Unread'}</span><DateLabel date={n.created_at}/></div><h2>{n.title}</h2><p>{n.message}</p><div className="toolbar"><Link className="text-link" href={n.href}>View update ↗</Link>{!n.read_at&&<SimpleAction label="Mark read" payload={{action:'read_notification',id:n.id}}/>}</div></article>):<Empty title="You’re all caught up" description="Updates appear here when your records, verification requests or applications change."/>}</>}

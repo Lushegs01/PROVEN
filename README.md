@@ -1,0 +1,98 @@
+# PROVEN
+
+Professional identity, evidence, verification, assessment and recruitment in one Next.js application.
+
+**Status: substantial pilot implementation, not release accepted.** The supplied master prompt is the requirements baseline; its referenced PDF was not attached. Supabase and external services are not configured in this workspace. The app deliberately exposes a labelled, read-only illustrative workspace until connected. It never persists demo records as real achievements.
+
+## Run locally
+
+Prerequisites: Node.js 22+ and npm. This checkout was built with Node 24.20.0. Dependencies are pinned by `package-lock.json`.
+
+```powershell
+npm ci
+Copy-Item .env.example .env.local
+npm run dev
+```
+
+Open http://127.0.0.1:3000. For another port, run `npm run dev -- --port 3108` and set `NEXT_PUBLIC_APP_URL=http://127.0.0.1:3108` before starting. Auth redirects and the canonical origin must match. Without Supabase configuration, pages remain explorable, but saving returns an explicit 503. Illustrative analytics use a dash rather than fabricated counts.
+
+## Connect Supabase
+
+1. Create an isolated development Supabase project. Put its URL and anon/publishable key in `.env.local`.
+2. Apply every file in `supabase/migrations` in lexical order with the Supabase CLI or SQL editor. Then execute `supabase/seed.sql`. Do not apply `tests/database/bootstrap.sql` to Supabase: it supplies local test shims only.
+3. Enable email confirmation in Supabase Auth. Set Site URL and allowlisted callback to `<origin>/auth/callback`. Configure SMTP, recovery templates, password policy and provider rate limits. Email confirmation is a provider workflow, not simulated by the app.
+4. Restart Next.js. Register, follow the confirmation link and complete your profile. Any institution can be entered; affiliations start provisional.
+5. Provision the first platform administrator through a controlled database operator process. No browser-supplied role creates authority. Use Settings & privacy to enrol or challenge a Supabase TOTP authenticator; admin RPCs require an `aal2` JWT. The adapter requires live provider validation before release.
+6. Register organisations, review their evidence and grant scoped memberships through the admin console. For issuers, explicitly authorise `ProfessionalAchievementCredential`. Never treat a subscription as verification evidence.
+
+The migrations assume Supabase's standard `anon`, `authenticated`, `service_role`, `auth` and `storage` schemas and standard PostgREST table grants. RLS is enabled on all application tables. Test the real project's grants and exposed-schema configuration before launch.
+
+## Workflows implemented
+
+- Email/password registration, sign-in, sign-out, contact confirmation callback, recovery and password update adapters.
+- Private profiles, opt-in publication/discovery, historical provisional education, JSON professional passport export.
+- Journey creation/edit/archive, revision history, connected external evidence and private file upload completion.
+- File metadata, client SHA-256, server worker integrity and MIME-signature checks, scan quarantine, storage quotas and signed downloads.
+- Assigned independent verification with organisation scope, method, rationale, revision and immutable decisions.
+- ES256 signed credential adapter, independent signature/issuer/subject/validity/status checks, suspension/revocation history.
+- Shared skill taxonomy, profile and journey skill relationships, versioned assessment creation, submissions, scoped assessor assignment, evaluation and disputes.
+- Verified-employer opportunity publishing, keyword/work-mode search, applications with selected-record consent, duplicate prevention, recruitment transitions, shortlists and interview invitations.
+- Expiring, hashed-token sharing and immediate subsequent link revocation; in-app notifications, email preferences, export and data-rights request submission.
+- Append-only decision history, hash-chained audit events, central error handling, server origin checks, database rate limits and retryable background job outbox.
+
+These are code and database capabilities, not a claim that configured external end-to-end workflows have passed. See `docs/acceptance-report.md` for exact validation and gaps.
+
+## Optional integrations
+
+**Worker:** configure the service-role key only in the worker/server secret store. Run `npm run worker` using `.env.local`, or invoke `node scripts/worker.mjs` with an injected environment. Schedule it every minute using your deployment scheduler. Jobs claim through `FOR UPDATE SKIP LOCKED`, retry up to five attempts with exponential backoff and preserve terminal failures. Requeue failed jobs only after diagnosing the integration.
+
+**Scanning:** set `MALWARE_SCAN_URL` and `MALWARE_SCAN_API_KEY`. Adapter contract: POST raw bytes over HTTPS, `Authorization: Bearer …`, `Idempotency-Key: <job-id>`; return JSON `{ "verdict": "clean" }` or `{ "verdict": "infected" }`. The scanner receives sensitive files; configure a trusted processor before enabling. Without it, files remain unscanned and blocked.
+
+**Email:** set `RESEND_API_KEY` and `EMAIL_FROM` with a verified sender domain. The worker checks recipient preferences and provider acceptance. Provider acceptance is not final inbox delivery; delivery/bounce webhook handling remains outstanding. Authentication email is separately configured in Supabase.
+
+**Credentials:** configure `CREDENTIAL_PRIVATE_KEY` (PKCS8 P-256 PEM), `CREDENTIAL_PUBLIC_KEY` (SPKI PEM), `CREDENTIAL_ISSUER_URL` (HTTPS URI) and the server service-role key. Keep signing keys in your secret manager; a managed KMS and key-rotation adapter are required before production. The app signs actual compact ES256 JWS; it does not fake verification. Public checker trusts one configured issuer key. The online credential status method is platform-specific. VC 2.0 wallet interoperability and JOSE conformance require further tests; do not advertise certified conformance.
+
+**Monitoring:** structured error/job event logs are implemented. `ERROR_MONITORING_DSN` reserves an integration setting; no monitoring provider has been connected.
+
+## Demonstration accounts
+
+The unconfigured workspace does not require a login and cannot save. To create accounts in an explicitly disposable development Supabase project:
+
+```powershell
+$env:ALLOW_DEMO_SEED='development-only'
+$env:DEMO_PASSWORD='<unique development password of at least 16 characters>'
+npm run seed:demo
+```
+
+Creates `student@proven.example`, `verifier@proven.example`, `recruiter@proven.example`, `assessor@proven.example`. It does not create fake verified organisations or grant authority. Seed reference skills separately and explicitly provision test memberships. Demo seed accounts bypass email confirmation only in the guarded development script; therefore they do not validate real contact verification. Never run against a production project.
+
+## Tests
+
+```powershell
+npm test
+npm run typecheck
+npm run build
+npm run start -- --port 3108
+# In another terminal, with Chrome installed:
+npm run test:e2e
+```
+
+The test wrapper places Vitest's cache inside `.local/temp`, avoiding restricted Windows temporary-path rename errors. Playwright uses installed Chrome and tests desktop/mobile viewports. The default target is port 3108; override with `PLAYWRIGHT_BASE_URL`.
+
+SQL tests use a new, disposable PostgreSQL database. Never run the bootstrap against an existing application database. With `psql` pointing at that isolated database, apply `tests/database/bootstrap.sql`, all migrations, `supabase/seed.sql`, `tests/database/acceptance.sql` and `tests/database/extended.sql`. The acceptance scripts roll back their fixtures. They exercise real PostgreSQL RLS and transactions while substituting small Auth/Storage schema shims; they do not test Supabase services.
+
+## Deploy
+
+Deploy the full Node.js Next.js server to a supported host (for example a private staging environment on a Next.js hosting provider or your own Node service). Run `npm ci`, `npm run build`, then `npm start`. Configure HTTPS, canonical origin, Supabase redirects, private secrets, migrations, worker scheduling and backups before traffic. Do not use a static export: server APIs and server authorization are required. Sites' Worker/static deployment format is not the runtime selected for this explicitly requested Next.js server architecture; no hosted deployment has been published.
+
+Follow `docs/deployment.md`. Release is gated on the fourteen live acceptance journeys and the outstanding engineering items in the acceptance report. Do not treat the preview or passing isolated tests as release acceptance.
+
+## Documentation
+
+- `docs/architecture.md` — architecture decisions and boundaries.
+- `docs/erd.md` — relational model.
+- `docs/api.md` — endpoint contracts.
+- `docs/security.md` — permission model, operational privacy and security limitations.
+- `docs/deployment.md` — operational rollout and recovery.
+- `docs/acceptance-report.md` — measured test outcomes and incomplete requirements.
+
