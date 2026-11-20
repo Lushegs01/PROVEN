@@ -1,5 +1,66 @@
-import {NextResponse} from 'next/server';
-import {z} from 'zod';
-import {database} from '@/lib/supabase/server';
-import {sameOrigin,failure,checked} from '@/lib/http';
-export async function POST(request:Request){try{sameOrigin(request);const input=z.object({action:z.enum(['login','register','recover','logout','password']),email:z.email().optional(),password:z.string().min(12).max(128).optional(),full_name:z.string().min(2).max(120).optional()}).strict().parse(await request.json());const db=await database();const redirect=(process.env.NEXT_PUBLIC_APP_URL||new URL(request.url).origin)+'/auth/callback';switch(input.action){case 'register':if(!input.email||!input.password||!input.full_name)throw new Error('Invalid input');checked(await db.auth.signUp({email:input.email,password:input.password,options:{data:{full_name:input.full_name},emailRedirectTo:redirect}}));break;case 'login':if(!input.email||!input.password)throw new Error('Invalid input');checked(await db.auth.signInWithPassword({email:input.email,password:input.password}));break;case 'recover':if(!input.email)throw new Error('Invalid input');checked(await db.auth.resetPasswordForEmail(input.email,{redirectTo:redirect+'?next=/reset-password'}));break;case 'password':if(!input.password)throw new Error('Invalid input');checked(await db.auth.updateUser({password:input.password}));break;case 'logout':checked(await db.auth.signOut());}return NextResponse.json({ok:true,message:input.action==='register'?'Check your email to confirm your account.':input.action==='recover'?'If an account exists, the provider will send recovery instructions.':'Saved.'})}catch(e){return failure(e)}}
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { database } from '@/lib/supabase/server';
+import { sameOrigin, failure, checked } from '@/lib/http';
+
+const email = z.string().trim().pipe(z.email('Enter a valid email address.'));
+const newPassword = z.string().min(12, 'Use at least 12 characters for your new password.')
+  .max(128, 'Use at most 128 characters for your new password.');
+const authInput = z.discriminatedUnion('action', [
+  z.strictObject({ action: z.literal('login'), email, password: z.string().min(1, 'Enter your password.') }),
+  z.strictObject({
+    action: z.literal('register'), email, password: newPassword,
+    full_name: z.string().trim().min(2, 'Enter at least 2 characters for your full name.')
+      .max(120, 'Use at most 120 characters for your full name.'),
+  }),
+  z.strictObject({ action: z.literal('recover'), email }),
+  z.strictObject({ action: z.literal('password'), password: newPassword }),
+  z.strictObject({ action: z.literal('logout') }),
+]);
+
+export async function POST(request: Request) {
+  try {
+    sameOrigin(request);
+    const parsed = authInput.safeParse(await request.json());
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.issues[0].message }, { status: 400 });
+    }
+    const input = parsed.data;
+    const db = await database();
+    const redirect = (process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin) + '/auth/callback';
+    let message = 'Saved.';
+    switch (input.action) {
+      case 'register':
+        checked(await db.auth.signUp({
+          email: input.email, password: input.password,
+          options: { data: { full_name: input.full_name }, emailRedirectTo: redirect },
+        }));
+        message = 'Check your email to confirm your account.';
+        break;
+      case 'login': {
+        const result = await db.auth.signInWithPassword({ email: input.email, password: input.password });
+        if (result.error?.code === 'invalid_credentials') {
+          return NextResponse.json({ error: 'The email or password is incorrect.' }, { status: 401 });
+        }
+        if (result.error?.code === 'email_not_confirmed') {
+          return NextResponse.json({ error: 'Confirm your email using the link in your inbox, then sign in.' }, { status: 403 });
+        }
+        checked(result);
+        break;
+      }
+      case 'recover':
+        checked(await db.auth.resetPasswordForEmail(input.email, { redirectTo: redirect + '?next=/reset-password' }));
+        message = 'If an account exists, the provider will send recovery instructions.';
+        break;
+      case 'password':
+        checked(await db.auth.updateUser({ password: input.password }));
+        break;
+      case 'logout':
+        checked(await db.auth.signOut());
+        break;
+    }
+    return NextResponse.json({ ok: true, message });
+  } catch (error) {
+    return failure(error);
+  }
+}
