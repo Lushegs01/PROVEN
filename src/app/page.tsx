@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import {
-  BriefcaseBusiness, ChevronDown, FileCheck2, Fingerprint,
+  ArrowRight, BriefcaseBusiness, ChevronDown, FileCheck2, Fingerprint,
   GraduationCap, LockKeyhole, ShieldCheck, Waypoints,
 } from 'lucide-react';
 import { Logo } from '@/components/ui';
@@ -32,7 +32,6 @@ export default function Home() {
   return (
     <div className={styles.landing}>
       <div className={styles.masthead}>
-        <div className={styles.atmosphere} aria-hidden="true" />
         <header className={styles.header}>
           <Logo light />
           <nav className={styles.navigation} aria-label="Main navigation">
@@ -48,24 +47,27 @@ export default function Home() {
 
         <main id="main">
           <section className={styles.hero} aria-labelledby="landing-title">
-            <a className={styles.introLink} href="#platform">
-              <Fingerprint size={15} aria-hidden="true" /> Your professional passport
-              <ChevronDown size={14} aria-hidden="true" />
-            </a>
-            <h1 id="landing-title">Your work. Your proof. <em>Your future.</em></h1>
+            <div className={styles.atmosphere} aria-hidden="true" />
+            <h1 id="landing-title">
+              Your work. Your proof. <em>Your future.</em>
+            </h1>
             <p className={styles.heroDescription}>
-              Build a professional identity backed by your projects, skills and achievements.
-              Share it on your terms, wherever your career takes you.
+              Bring your projects, skills and credentials together in a
+              professional identity you can share on your terms.
             </p>
             <div className={styles.passport}>
-              <span className={styles.passportIcon}><Fingerprint size={26} aria-hidden="true" /></span>
-              <div className={styles.passportText}>
-                <strong>Start your professional passport</strong>
-                <span>Free for students across Nigeria</span>
+              <div className={styles.passportHeading}>
+                <span className={styles.passportIcon}><Fingerprint size={26} aria-hidden="true" /></span>
+                <div>
+                  <strong>Your professional passport</strong>
+                  <p>Free for students across Nigeria</p>
+                </div>
               </div>
-              <Link className={styles.primary} href="/register">Create your profile</Link>
+              <div className={styles.heroCtas}>
+                <Link className={styles.primaryBtn} href="/register">Create your profile</Link>
+                <Link className={styles.secondaryBtn} href="/workspace">Explore the platform</Link>
+              </div>
             </div>
-            <Link className={styles.explore} href="/workspace">Explore the platform</Link>
           </section>
 
           <ul className={styles.signals} aria-label="Platform capabilities">
