@@ -1,0 +1,301 @@
+.landing {
+  --blue: #0b61c8;
+  --navy: #0b2544;
+  --ice: #f0f8ff;
+  --muted: #425d78;
+  background: var(--ice);
+  color: var(--navy);
+  font-family: Geist, Inter, Arial, sans-serif;
+}
+
+.masthead { position: relative; isolation: isolate; }
+.atmosphere {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 755px;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 72% at 48% -13%, #47b4ff 0%, #0a60d0 31%, #082d62 56%, transparent 96%),
+    radial-gradient(ellipse 115% 60% at 69% 6%, #041124 42%, #07254c 68%, #0668e2 86%, transparent 100%),
+    linear-gradient(180deg, #051126 24%, #0872ea 54%, #afd7ff 76%, var(--ice) 100%);
+}
+.atmosphere::before, .atmosphere::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.atmosphere::before {
+  background:
+    radial-gradient(circle at 6.1% 0.5%, rgba(213,239,255,0.19) 0 1.15px, transparent 1.8px),
+    radial-gradient(circle at 25.4% 9.5%, rgba(213,239,255,0.32) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 44.7% 22.3%, rgba(213,239,255,0.56) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 64% 38.9%, rgba(213,239,255,0.23) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 83.3% 59.3%, rgba(213,239,255,0.19) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 2.9% 0.5%, rgba(213,239,255,0.32) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 22.2% 28.5%, rgba(213,239,255,0.56) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 41.5% 60.3%, rgba(213,239,255,0.23) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 60.8% 12.9%, rgba(213,239,255,0.19) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 80.1% 52.3%, rgba(213,239,255,0.32) 0 1.15px, transparent 1.8px),
+    radial-gradient(circle at 99.4% 12.5%, rgba(213,239,255,0.56) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 19% 59.5%, rgba(213,239,255,0.23) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 38.3% 27.3%, rgba(213,239,255,0.19) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 57.6% 81.9%, rgba(213,239,255,0.32) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 76.9% 57.3%, rgba(213,239,255,0.56) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 96.2% 36.5%, rgba(213,239,255,0.23) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 15.8% 19.5%, rgba(213,239,255,0.19) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 35.1% 6.3%, rgba(213,239,255,0.32) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 54.4% 79.9%, rgba(213,239,255,0.56) 0 1.15px, transparent 1.8px),
+    radial-gradient(circle at 73.7% 74.3%, rgba(213,239,255,0.23) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 93% 72.5%, rgba(213,239,255,0.19) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 12.6% 74.5%, rgba(213,239,255,0.32) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 31.9% 80.3%, rgba(213,239,255,0.56) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 51.2% 6.9%, rgba(213,239,255,0.23) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 70.5% 20.3%, rgba(213,239,255,0.19) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 89.8% 37.5%, rgba(213,239,255,0.32) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 9.4% 58.5%, rgba(213,239,255,0.56) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 28.7% 0.3%, rgba(213,239,255,0.23) 0 1.15px, transparent 1.8px),
+    radial-gradient(circle at 48% 28.9%, rgba(213,239,255,0.19) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 67.3% 61.3%, rgba(213,239,255,0.32) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 86.6% 14.5%, rgba(213,239,255,0.56) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 6.2% 54.5%, rgba(213,239,255,0.23) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 25.5% 15.3%, rgba(213,239,255,0.19) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 44.8% 62.9%, rgba(213,239,255,0.32) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 64.1% 31.3%, rgba(213,239,255,0.56) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 83.4% 3.5%, rgba(213,239,255,0.23) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 3% 62.5%, rgba(213,239,255,0.19) 0 1.15px, transparent 1.8px),
+    radial-gradient(circle at 22.3% 42.3%, rgba(213,239,255,0.32) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 41.6% 25.9%, rgba(213,239,255,0.56) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 60.9% 13.3%, rgba(213,239,255,0.23) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 80.2% 4.5%, rgba(213,239,255,0.19) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 99.5% 82.5%, rgba(213,239,255,0.32) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 19.1% 81.3%, rgba(213,239,255,0.56) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 38.4% 0.9%, rgba(213,239,255,0.23) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 57.7% 7.3%, rgba(213,239,255,0.19) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 77% 17.5%, rgba(213,239,255,0.32) 0 1.15px, transparent 1.8px),
+    radial-gradient(circle at 96.3% 31.5%, rgba(213,239,255,0.56) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 15.9% 49.3%, rgba(213,239,255,0.23) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 35.2% 70.9%, rgba(213,239,255,0.19) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 54.5% 13.3%, rgba(213,239,255,0.32) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 73.8% 42.5%, rgba(213,239,255,0.56) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 93.1% 75.5%, rgba(213,239,255,0.23) 0 0.66px, transparent 1.25px),
+    radial-gradient(circle at 12.7% 29.3%, rgba(213,239,255,0.19) 0 0.66px, transparent 1.25px);
+  mask-image: linear-gradient(#000 55%, transparent 93%);
+}
+.atmosphere::after {
+  inset: 25% -12% 8%;
+  border-radius: 50%;
+  transform: rotate(-7deg);
+  background: conic-gradient(from 240deg at 49% 14%, transparent 20%, #85d8ff36 32%, transparent 45%, #58adff32 53%, transparent 62%);
+  filter: blur(36px);
+  opacity: .7;
+}
+
+.header, .overview, .section, .faq, .footer {
+  width: min(1180px, calc(100% - 88px));
+  margin-inline: auto;
+}
+.header {
+  height: 77px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  color: #fff;
+}
+.landing :global(.logo) { width: fit-content; font-size: 26px; gap: 8px; }
+.landing :global(.logo-icon) { background: #1168cf; color: white; width: 26px; height: 28px; }
+.header :global(.logo.light .logo-icon) { background: #fff; color: #0c4d9c; }
+.landing :global(.logo-dot) { color: #3188e9; }
+.header :global(.logo-dot) { color: #91ceff; }
+.navigation, .headerActions, .footer nav { display: flex; align-items: center; gap: 28px; }
+.navigation, .headerActions { font-size: .875rem; }
+.headerActions { justify-self: end; gap: 20px; white-space: nowrap; }
+.headerCta, .primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-weight: 650;
+  font-size: .875rem;
+  line-height: 1.3;
+  padding: 12px 20px;
+  transition: background-color 160ms ease, box-shadow 160ms ease;
+}
+.headerCta { background: #fff; color: #102c4b; }
+.headerCta:hover { background: #e2f1ff; }
+.primary { background: #095dbd; color: #fff; min-height: 46px; }
+.primary:hover { background: #074a99; }
+.navigation a:hover, .headerActions > a:first-child:hover, .footer a:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+
+.hero {
+  text-align: center;
+  padding: 66px 20px 0;
+  color: white;
+}
+.introLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid #c1e7ff50;
+  background: #06214c70;
+  border-radius: 999px;
+  font-size: .8125rem;
+  color: #f3faff;
+}
+.introLink:hover { background: #123b70; }
+.hero h1 {
+  font-size: clamp(3rem, 6.6vw, 6.1rem);
+  letter-spacing: -.075em;
+  line-height: .98;
+  margin: 25px auto 24px;
+  max-width: 940px;
+  text-shadow: 0 3px 30px #03245155;
+}
+.hero h1 em { display: block; font-weight: 400; color: #e3f4ff; }
+.heroDescription {
+  max-width: 490px;
+  margin: auto;
+  font-size: 1.0625rem;
+  color: #e5f2ff;
+  text-shadow: 0 1px 9px #062f71;
+}
+.passport {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 520px;
+  margin: 31px auto 0;
+  padding: 11px 12px;
+  text-align: left;
+  border-radius: 21px;
+  color: var(--navy);
+  background: #edf8ffed;
+  border: 1px solid #fff9;
+  box-shadow: 0 15px 45px #093c8e2b, inset 0 1px 0 white;
+}
+.passportIcon, .featureIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  background: #dceefe;
+  color: #075fbf;
+  border-radius: 12px;
+}
+.passportText { flex: 1; min-width: 0; }
+.passportText strong, .passportText span { display: block; line-height: 1.45; }
+.passportText strong { font-size: .9375rem; font-weight: 650; }
+.passportText span { color: #49627d; font-size: .8125rem; }
+.explore {
+  display: inline-flex;
+  margin-top: 19px;
+  padding: 6px 13px;
+  color: #082d53;
+  background: #edf7ffeb;
+  border: 1px solid #fff8;
+  border-radius: 999px;
+  font-weight: 650;
+  font-size: .875rem;
+}
+.explore:hover { background: #fff; }
+.signals {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 20px;
+  width: min(1020px, calc(100% - 88px));
+  margin: 70px auto 0;
+  padding: 0;
+  color: #315879;
+  text-align: center;
+  list-style: none;
+}
+.signals li { display: grid; justify-items: center; gap: 9px; font-size: .85rem; }
+.signals svg { color: #2874b9; }
+
+.overview {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr 1fr;
+  gap: 30px;
+  padding: 77px 0 65px;
+}
+.overview h2, .section h2, .faq h2, .final h2 {
+  font-size: clamp(2rem, 4vw, 3.45rem);
+  line-height: 1.08;
+  letter-spacing: -.058em;
+}
+.overview h2 em { display: block; color: #0969c9; font-weight: 450; }
+.overviewItem { border-left: 1px solid #cadff1; padding-left: 26px; }
+.overviewItem h3, .features h3, .audiences h3 { font-weight: 650; margin: 15px 0 9px; }
+.overviewItem p, .features p, .audiences p, .faq p { color: var(--muted); font-size: 1rem; }
+.section, .faq { padding: 58px 0; border-top: 1px solid #cfdfee; }
+.features, .audiences { display: grid; gap: 14px; margin-top: 28px; }
+.features { grid-template-columns: repeat(6, 1fr); }
+.features article, .audiences article {
+  background: #fafdff;
+  border: 1px solid #d8e7f5;
+  border-radius: 16px;
+  padding: 22px;
+}
+.features article { grid-column: span 2; }
+.features article:nth-last-child(-n+2) { grid-column: span 3; }
+.audiences { grid-template-columns: repeat(3,1fr); }
+.audiences h3 { margin-top: 0; }
+.audiences a { display: inline-block; margin-top: 17px; color: #0955ad; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.faq { display: grid; grid-template-columns: 1fr 1.5fr; gap: 25px; }
+.faq details { border-bottom: 1px solid #d3e4f3; }
+.faq summary { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 15px 0; cursor: pointer; font-size: 1rem; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq details[open] summary svg { transform: rotate(180deg); }
+.faq details p { padding: 0 20px 16px 0; }
+.final {
+  background: radial-gradient(ellipse at 50% 130%, #126bd5, #082954 72%, #061a34);
+  color: #fff;
+  padding: 64px 24px;
+  text-align: center;
+}
+.final .headerCta { margin-top: 24px; }
+.footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 23px 0; }
+.footer small { color: var(--muted); font-size: .8125rem; }
+.footer nav { margin: 0; width: auto; font-size: .9rem; }
+.footer nav a { display: inline-flex; align-items: center; gap: 5px; }
+.landing :is(a, summary):focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+
+@media (max-width: 850px) {
+  .overview { grid-template-columns: repeat(2, 1fr); }
+  .overview h2 { grid-column: 1 / -1; }
+  .header, .overview, .section, .faq, .footer, .signals { width: calc(100% - 48px); }
+  .navigation { gap: 15px; }
+}
+@media (max-width: 640px) {
+  .header { height: auto; padding-top: 17px; grid-template-columns: 1fr auto; gap: 12px; }
+  .navigation {
+    grid-area: 2 / 1 / 3 / -1;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 7px 0;
+    font-size: .8125rem;
+  }
+  .headerActions { gap: 12px; font-size: .8125rem; }
+  .headerCta { padding-inline: 13px; }
+  .hero { padding-top: 45px; }
+  .hero h1 { font-size: clamp(2.65rem, 10vw, 4rem); letter-spacing: -.063em; }
+  .heroDescription { font-size: 1rem; }
+  .passport { margin-top: 23px; flex-wrap: wrap; }
+  .passport .primary { flex: 1 0 100%; }
+  .signals { display: flex; flex-wrap: wrap; justify-content: center; gap: 19px; margin-top: 40px; }
+  .signals li { flex: 0 0 26%; font-size: .75rem; line-height: 1.35; }
+  .overview { padding-top: 45px; padding-bottom: 44px; gap: 22px 15px; }
+  .overviewItem { padding-left: 12px; }
+  .section, .faq { padding-block: 40px; }
+  .features, .audiences, .faq { grid-template-columns: 1fr; }
+  .features article, .features article:nth-last-child(-n+2) { grid-column: auto; }
+  .footer { flex-wrap: wrap; }
+}

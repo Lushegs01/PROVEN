@@ -1,4 +1,145 @@
 import Link from 'next/link';
-import {ArrowRight,ArrowUpRight,Check,FileCheck2,Fingerprint,GraduationCap,Layers3,LockKeyhole,MoveUpRight,ScanLine,ShieldCheck,Sparkles,Waypoints} from 'lucide-react';
-import {Logo} from '@/components/ui';
-export default function Home(){return <><header className="public-header"><Logo/><nav aria-label="Main navigation"><a href="#how">How it works</a><a href="#platform">The platform</a><a href="#who">Who it’s for</a></nav><div className="header-actions"><Link href="/login">Sign in</Link><Link className="button small" href="/register">Build your identity <ArrowUpRight size={15}/></Link></div></header><main id="main"><section className="hero"><div className="hero-copy"><p className="eyebrow"><span className="live-dot"/> YOUR POTENTIAL, MADE VISIBLE</p><h1>Your work.<br/>Your proof.<br/><span>Your future.</span></h1><p className="hero-description">You are more than a list of qualifications.<br className="desktop"/> Build a professional identity that shows what<br className="desktop"/> you’ve done — and what you’re capable of.</p><div className="hero-buttons"><Link className="button" href="/register">Start building your identity <ArrowUpRight size={18}/></Link><Link className="text-link" href="/workspace">Explore the platform <ArrowRight size={17}/></Link></div><p className="hero-note"><Check size={15}/> Free for students. Yours for life.</p></div><div className="passport-scene"><div className="scene-grid"/><div className="orbit-label"><span className="live-dot"/> A LIVING RECORD OF YOU</div><div className="passport"><div className="passport-top"><span><Fingerprint size={18}/> PROFESSIONAL PASSPORT</span><span>NG · 001</span></div><div className="passport-profile"><div className="avatar-art">AO<span/></div><div><h2>Alex Okafor</h2><p>Engineering student. Problem solver.</p><span className="tiny">Lagos, Nigeria</span></div></div><div className="passport-divider"/><div className="passport-record"><span className="record-symbol"><Layers3 size={20}/></span><div><p>Built a solar-powered irrigation system</p><small>Academic project · 2026</small></div><Check size={16}/></div><div className="passport-record"><span className="record-symbol"><FileCheck2 size={20}/></span><div><p>Documented the work behind it</p><small>Design files, research & project demo</small></div><Check size={16}/></div><div className="passport-bottom"><span><ShieldCheck size={16}/> Evidence connected</span><span>GROWING WITH YOU <MoveUpRight size={14}/></span></div><p className="illustration-label">Illustrative profile · not a verified achievement</p></div><div className="floating-proof"><div className="proof-icon"><ShieldCheck size={23}/></div><div><strong>More than a claim.</strong><span>A story with evidence.</span></div></div><div className="scene-caption"><span>01 / IDENTITY, WITH SUBSTANCE</span><span>EST. FOR YOUR FUTURE ↗</span></div></div></section><section className="principle-strip"><p>Start before your first job.<br/><strong>Grow beyond your first opportunity.</strong></p><div><GraduationCap/> Built for students across Nigeria</div><div><LockKeyhole/> Private by default. Shared by you.</div><div><Fingerprint/> One identity. A lifetime of progress.</div></section><section id="how" className="public-section"><div className="section-intro"><p className="eyebrow">THE WORK IS YOURS. MAKE IT COUNT.</p><h2>Turn your progress<br/>into professional proof.</h2><p>Every project, placement and achievement is part of your story. Bring the evidence together in one place.</p></div><div className="steps">{[{n:'01',icon:Fingerprint,title:'Build your identity',body:'Create your professional home. Your institution doesn’t need to be a partner to get started.'},{n:'02',icon:Waypoints,title:'Show the work',body:'Document your journey and connect projects, contributions and skills to supporting evidence.'},{n:'03',icon:ShieldCheck,title:'Make it verifiable',body:'Request a review from an authorised source. See exactly what was verified, by whom and when.'},{n:'04',icon:ArrowUpRight,title:'Open new doors',body:'Share your professional record and discover opportunities that recognise demonstrated ability.'}].map(s=><article key={s.n}><div className="step-top"><s.icon size={25}/><span>{s.n}</span></div><h3>{s.title}</h3><p>{s.body}</p></article>)}</div></section><section id="platform" className="platform-section"><div><p className="eyebrow">ONE CONNECTED PROFESSIONAL LIFE</p><h2>Your journey.<br/>All the way through.</h2><p>Your profile connects the things you learn, the work you do, the skills you demonstrate and the opportunities you pursue.</p><Link className="button" href="/workspace">See your workspace <ArrowUpRight size={17}/></Link></div><div className="module-list">{[['01','Professional identity','A portable profile that stays with you.'],['02','Journey & evidence','The story of your work, with the proof behind it.'],['03','Verification & credentials','Clear provenance. Accountable human decisions.'],['04','Skills & assessments','Go beyond a self-selected list of skills.'],['05','Opportunities & recruitment','Connect demonstrated ability to possibility.']].map(m=><div key={m[0]}><span>{m[0]}</span><div><h3>{m[1]}</h3><p>{m[2]}</p></div><ArrowUpRight size={18}/></div>)}</div></section><section id="who" className="public-section"><p className="eyebrow">A SHARED FOUNDATION. DIFFERENT POSSIBILITIES.</p><h2>Built around the people<br/>moving potential forward.</h2><div className="audiences">{[['Students','Start where you are.','Your education, projects and experiences deserve more than a line on a CV.','Build your identity','/register'],['Employers','See the substance.','Review permitted evidence, discover emerging talent and make informed decisions.','Explore recruitment','/workspace/employer'],['Institutions & issuers','Be the trusted source.','Review claims within your authority and issue traceable professional credentials.','Explore verification','/workspace/console']].map(a=><article key={a[0]}><p className="eyebrow">{a[0]}</p><h3>{a[1]}</h3><p>{a[2]}</p><Link className="text-link" href={a[4]}>{a[3]} <ArrowUpRight size={16}/></Link></article>)}</div></section><section className="trust-section"><LockKeyhole size={35}/><div><p className="eyebrow">TRUST IS IN THE DETAILS</p><h2>Your identity. Your control.</h2><p>Public profiles are opt-in. Share selected records with an expiry date and revoke access when you need to. A self-reported claim never becomes verified just because it looks good.</p></div><Link className="text-link" href="/privacy">Our privacy principles <ArrowUpRight size={17}/></Link></section><section className="public-section faq"><div><p className="eyebrow">A LITTLE MORE CLARITY</p><h2>Good questions.<br/>Straight answers.</h2></div><div>{[['Can I join if my institution isn’t a partner?','Yes. Students across Nigeria can register. Your affiliation is labelled provisional until an authorised process verifies it.'],['Is a profile the same as a verified credential?','No. Your profile contains your claims and evidence. Independent verification is a separate process, and a signed credential has its own issuer, proof and status.'],['What happens when I graduate?','Your professional identity stays with you. Education affiliations remain part of your history as you move into new roles or institutions.'],['Will PROVEN decide who gets hired?','No. Employers make recruitment decisions. Evidence and assessments help them understand your work; they do not replace human responsibility.'],['Is it free for students?','Core identity, basic journey records and basic sharing are free. PROVEN does not sell verification badges.']].map(([q,a])=><details key={q}><summary>{q}<span>+</span></summary><p>{a}</p></details>)}</div></section><section className="final-cta"><p className="eyebrow">YOUR NEXT CHAPTER STARTS WITH WHAT YOU DO TODAY.</p><h2>You’re already building a future.<br/><span>Give it a record.</span></h2><Link className="button light-button" href="/register">Create your free identity <ArrowUpRight size={18}/></Link></section></main><footer><Logo/><span>Professional identity. Built on proof.</span><div><Link href="/privacy">Privacy</Link><Link href="/verify">Check a credential</Link><a href="mailto:hello@proven.example">Contact · example address</a></div><small>© {new Date().getFullYear()} PROVEN</small></footer></>}
+import {
+  BriefcaseBusiness, ChevronDown, FileCheck2, Fingerprint,
+  GraduationCap, LockKeyhole, ShieldCheck, Waypoints,
+} from 'lucide-react';
+import { Logo } from '@/components/ui';
+import styles from './landing.module.css';
+
+const features = [
+  { icon: Fingerprint, title: 'Professional identity', description: 'Build a profile that stays with you from school into work.' },
+  { icon: Waypoints, title: 'Journey & evidence', description: 'Document projects and contributions. Attach the evidence behind them.' },
+  { icon: ShieldCheck, title: 'Verification & credentials', description: 'Request an independent review and see who verified your work.' },
+  { icon: FileCheck2, title: 'Skills & assessments', description: 'Connect your skills to projects and assessed work.' },
+  { icon: BriefcaseBusiness, title: 'Opportunities', description: 'Find roles and share the records that support your application.' },
+];
+
+const audiences = [
+  { title: 'Students', description: 'Build a professional record from your first project. Registration is open to students across Nigeria.', href: '/register', action: 'Build your identity' },
+  { title: 'Employers', description: 'Discover talent and review the evidence applicants choose to share with you.', href: '/workspace/employer', action: 'Explore recruitment' },
+  { title: 'Institutions & issuers', description: 'Review claims within your authority and issue credentials people can check.', href: '/workspace/console', action: 'Explore verification' },
+];
+
+const questions = [
+  ['Can I join if my institution isn’t a partner?', 'Yes. Students across Nigeria can register. Your affiliation is labelled provisional until an authorised process verifies it.'],
+  ['Is a profile the same as a verified credential?', 'Your profile brings together your claims and evidence. A signed credential has its own issuer, proof and status.'],
+  ['What happens when I graduate?', 'Your identity stays with you. Education affiliations remain part of your professional record.'],
+  ['Who makes hiring decisions?', 'Employers make recruitment decisions. You choose which records to share with your application.'],
+  ['Is it free for students?', 'Core identity, basic journey records and basic sharing are free.'],
+];
+
+export default function Home() {
+  return (
+    <div className={styles.landing}>
+      <div className={styles.masthead}>
+        <div className={styles.atmosphere} aria-hidden="true" />
+        <header className={styles.header}>
+          <Logo light />
+          <nav className={styles.navigation} aria-label="Main navigation">
+            <a href="#platform">The platform</a>
+            <a href="#how">How it works</a>
+            <a href="#who">Who it’s for</a>
+          </nav>
+          <div className={styles.headerActions}>
+            <Link href="/login">Sign in</Link>
+            <Link className={styles.headerCta} href="/register">Get started</Link>
+          </div>
+        </header>
+
+        <main id="main">
+          <section className={styles.hero} aria-labelledby="landing-title">
+            <a className={styles.introLink} href="#platform">
+              <Fingerprint size={15} aria-hidden="true" /> Your professional passport
+              <ChevronDown size={14} aria-hidden="true" />
+            </a>
+            <h1 id="landing-title">Your work. Your proof. <em>Your future.</em></h1>
+            <p className={styles.heroDescription}>
+              Build a professional identity backed by your projects, skills and achievements.
+              Share it on your terms, wherever your career takes you.
+            </p>
+            <div className={styles.passport}>
+              <span className={styles.passportIcon}><Fingerprint size={26} aria-hidden="true" /></span>
+              <div className={styles.passportText}>
+                <strong>Start your professional passport</strong>
+                <span>Free for students across Nigeria</span>
+              </div>
+              <Link className={styles.primary} href="/register">Create your profile</Link>
+            </div>
+            <Link className={styles.explore} href="/workspace">Explore the platform</Link>
+          </section>
+
+          <ul className={styles.signals} aria-label="Platform capabilities">
+            {features.map(({ icon: Icon, title }) => (
+              <li key={title}><Icon size={25} strokeWidth={1.65} aria-hidden="true" /><span>{title}</span></li>
+            ))}
+          </ul>
+
+          <section className={styles.overview} id="platform">
+            <h2>A professional record <em>that grows with you.</em></h2>
+            <div className={styles.overviewItem}>
+              <span className={styles.featureIcon}><GraduationCap size={20} aria-hidden="true" /></span>
+              <h3>Open to every student</h3>
+              <p>Join from any institution in Nigeria and keep your record after you graduate.</p>
+            </div>
+            <div className={styles.overviewItem}>
+              <span className={styles.featureIcon}><LockKeyhole size={18} aria-hidden="true" /></span>
+              <h3>Private by default</h3>
+              <p>Choose which records to share, set an expiry and revoke access when you need to.</p>
+            </div>
+          </section>
+
+          <section className={styles.section} id="how">
+            <h2>From first project to next opportunity</h2>
+            <div className={styles.features}>
+              {features.map(({ icon: Icon, title, description }) => (
+                <article key={title}>
+                  <span className={styles.featureIcon}><Icon size={21} aria-hidden="true" /></span>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section className={styles.section} id="who">
+            <h2>Who PROVEN is for</h2>
+            <div className={styles.audiences}>
+              {audiences.map(({ title, description, href, action }) => (
+                <article key={title}>
+                  <h3>{title}</h3>
+                  <p>{description}</p>
+                  <Link href={href}>{action}</Link>
+                </article>
+              ))}
+            </div>
+          </section>
+
+          <section className={styles.faq} aria-labelledby="faq-title">
+            <h2 id="faq-title">Frequently asked questions</h2>
+            <div>
+              {questions.map(([question, answer]) => (
+                <details key={question}>
+                  <summary>{question}<ChevronDown size={17} aria-hidden="true" /></summary>
+                  <p>{answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+
+          <section className={styles.final}>
+            <h2>Give your work a place to live.</h2>
+            <Link className={styles.headerCta} href="/register">Create your free identity</Link>
+          </section>
+        </main>
+      </div>
+      <footer className={styles.footer}>
+        <Logo />
+        <nav aria-label="Footer">
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/verify">Check a credential</Link>
+        </nav>
+        <small>© {new Date().getFullYear()} PROVEN</small>
+      </footer>
+    </div>
+  );
+}
