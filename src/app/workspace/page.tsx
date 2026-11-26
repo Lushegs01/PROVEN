@@ -30,7 +30,7 @@ export default async function Overview(){const w=await workspace();const journey
         <p>Bring your projects, experiences and skills together. Build a record that grows with you, one achievement at a time.</p>
         <div className="dash-hero-actions">
           <Link className="button small" href="/workspace/profile">Build your professional profile <ArrowUpRight size={15}/></Link>
-          <Link className="button small ghost" href="/workspace/evidence">Upload evidence</Link>
+          <Link className="button small ghost" href="/workspace/journey">Attach evidence to a record</Link>
         </div>
       </div>
       <div className="dash-ring" role="img" aria-label={`Profile ${pct}% complete`}>
