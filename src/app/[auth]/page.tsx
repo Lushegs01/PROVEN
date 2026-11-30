@@ -1,6 +1,32 @@
 import {notFound} from 'next/navigation';
 import Link from 'next/link';
+import {ArrowLeft} from 'lucide-react';
 import {Logo} from '@/components/ui';
-import {AuthForm} from '@/components/forms';
+import {AuthForm,type OAuthProvider} from '@/components/auth-form';
+import {enabledOAuthProviders} from '@/lib/auth-providers';
+
 const modes={'login':'login','register':'register','recover':'recover','reset-password':'password'} as const;
-export default async function AuthPage({params,searchParams}:{params:Promise<{auth:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>}){const {auth}=await params;if(!Object.hasOwn(modes,auth))notFound();const {error}=await searchParams;const callbackError=error==='confirmation'?'That confirmation or recovery link is invalid or has expired. Sign in, or request a new link.':undefined;const mode=modes[auth as keyof typeof modes];const titles={login:'Welcome back.',register:'Your future starts here.',recover:'Let’s get you back in.',password:'Set a new password.'};const descriptions={login:'Sign in to your professional workspace.',register:'One identity. A lifetime of progress. Free for students.',recover:'Enter the email address associated with your account.',password:'Choose a strong password with at least 12 characters.'};return <main id="main" className="auth-page"><aside className="auth-aside"><Logo light/><div><h1>Your work.<br/>Your proof.<br/><span>Your future.</span></h1><p>A professional identity that begins with where you are and grows with where you’re going.</p></div><small>PROVEN · PROFESSIONAL IDENTITY, BUILT ON PROOF.</small></aside><div className="auth-main"><div className="auth-box"><h1>{titles[mode]}</h1><p>{descriptions[mode]}</p>{callbackError&&<div className="form-error" role="alert">{callbackError}</div>}<AuthForm mode={mode}/><p className="muted" style={{fontSize:10,marginTop:30}}>By continuing, you acknowledge our <Link href="/privacy" style={{textDecoration:'underline'}}>privacy principles</Link>. Your profile is private by default.</p></div></div></main>}
+const titles={login:'Welcome back!',register:'Create your account',recover:'Forgot your password?',password:'Set a new password'};
+const descriptions={login:'Sign in to your professional workspace.',register:'One identity. A lifetime of progress. Free for students.',recover:'Enter your email and we’ll send you a link to reset it.',password:'Choose a strong password with at least 12 characters.'};
+
+export default async function AuthPage({params,searchParams}:{params:Promise<{auth:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>}){
+  const {auth}=await params;
+  if(!Object.hasOwn(modes,auth))notFound();
+  const mode=modes[auth as keyof typeof modes];
+  const {error}=await searchParams;
+  const callbackError=error==='confirmation'?'That confirmation or recovery link is invalid or has expired. Sign in, or request a new link.':error==='oauth'?'Sign-in with that provider didn’t complete. Please try again.':undefined;
+  const providers:OAuthProvider[]=enabledOAuthProviders();
+  return <main id="main" className="auth-page">
+    <div className="auth-box">
+      <div className="auth-top">
+        <Link href={mode==='login'||mode==='register'?'/':'/login'} className="auth-back" aria-label={mode==='login'||mode==='register'?'Back to home':'Back to sign in'}><ArrowLeft size={18}/></Link>
+        <Logo/>
+        <span style={{width:40}} aria-hidden="true"/>
+      </div>
+      <div className="auth-heading"><h1>{titles[mode]}</h1><p>{descriptions[mode]}</p></div>
+      {callbackError&&<div className="form-error" role="alert">{callbackError}</div>}
+      <AuthForm mode={mode} providers={providers}/>
+      {mode==='register'&&<p className="auth-note">Your profile is private by default. You choose what to share.</p>}
+    </div>
+  </main>;
+}

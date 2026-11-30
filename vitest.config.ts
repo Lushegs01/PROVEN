@@ -1,2 +1,3 @@
 import {defineConfig} from 'vitest/config';
-export default defineConfig({test:{include:['tests/unit/**/*.test.ts'],coverage:{include:['src/lib/domain.ts','src/lib/credentials.ts']}}});
+import {resolve} from 'node:path';
+export default defineConfig({resolve:{alias:{'@':resolve(import.meta.dirname,'src')}},test:{include:['tests/unit/**/*.test.ts'],coverage:{include:['src/lib/domain.ts','src/lib/credentials.ts']}}});

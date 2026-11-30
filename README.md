@@ -52,6 +52,8 @@ These are code and database capabilities, not a claim that configured external e
 
 **Credentials:** configure `CREDENTIAL_PRIVATE_KEY` (PKCS8 P-256 PEM), `CREDENTIAL_PUBLIC_KEY` (SPKI PEM), `CREDENTIAL_ISSUER_URL` (HTTPS URI) and the server service-role key. Keep signing keys in your secret manager; a managed KMS and key-rotation adapter are required before production. The app signs actual compact ES256 JWS; it does not fake verification. Public checker trusts one configured issuer key. The online credential status method is platform-specific. VC 2.0 wallet interoperability and JOSE conformance require further tests; do not advertise certified conformance.
 
+**Social sign-in:** enable Google and/or Apple in Supabase Auth (provider credentials, and `<origin>/auth/callback` as an allowed redirect), then set `AUTH_OAUTH_PROVIDERS=google,apple` (or just one). The sign-in and sign-up pages show a button only for providers listed there, and `/api/auth` refuses any other.
+
 **Monitoring:** structured error/job event logs are implemented. `ERROR_MONITORING_DSN` reserves an integration setting; no monitoring provider has been connected.
 
 ## Demonstration accounts
