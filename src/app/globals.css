@@ -234,6 +234,9 @@ input[type=checkbox] { width: 16px; height: 16px; min-height: 0; accent-color: v
 body:has(> .public-profile), body:has(> main.empty) { background: #fff linear-gradient(180deg, var(--surface), #fff 420px) no-repeat }
 
 @keyframes shimmer { to { background-position: -200% 0 } }
+/* Loading icon inside buttons (e.g. ActionForm while saving). Disabled by the reduced-motion rule below. */
+.spin { animation: spin .8s linear infinite }
+@keyframes spin { to { transform: rotate(360deg) } }
 
 @media (max-width: 1100px) {
   .sidebar { width: 205px; padding-inline: 14px }
