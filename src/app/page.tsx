@@ -1,225 +1,262 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Inter } from 'next/font/google';
 import {
-  ArrowRight, BadgeCheck, Check, CheckCircle2, ChevronDown, FileCheck2, FileText,
-  Fingerprint, LockKeyhole, Share2, ShieldCheck, UserRound,
+  ArrowRight, ArrowUpRight, BadgeCheck, Briefcase, ChevronDown, FileCheck2, FolderKanban, HeartHandshake,
+  KeyRound, Lock, Route, Share2, ShieldCheck, Smartphone, Sparkles, UserRound,
 } from 'lucide-react';
 import { Logo } from '@/components/ui';
 import { LandingNav } from './_landing/nav';
 import { Reveal } from './_landing/reveal';
-import { AudienceCarousel } from './_landing/audience-carousel';
-import { ShareStepper } from './_landing/share-stepper';
+import { HeroDashboard } from './_landing/hero-dashboard';
+import { ShareDemo } from './_landing/share-demo';
+import {
+  CredentialMock, EvidenceMock, GrowthMock, IdentityMock, JourneyMock, ProfileMock, RecruitmentMock,
+  StatusBoardMock, VerificationMock,
+} from './_landing/product-mocks';
 import styles from './landing.module.css';
 
-const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], display: 'swap' });
+const inter = Inter({ subsets: ['latin'], display: 'swap' });
 
-const heroPeople = [
-  { initials: 'AO', tone: 'toneMint', chip: 'Verified project', icon: BadgeCheck, caption: 'Solar irrigation prototype' },
-  { initials: 'TB', tone: 'toneBlush', chip: 'Signed credential', icon: ShieldCheck, caption: 'Data analysis certificate' },
-  { initials: 'KE', tone: 'toneSky', chip: 'Shared · 14 days', icon: Share2, caption: 'Sent to one employer' },
+export const metadata: Metadata = {
+  title: { absolute: 'PROVEN — Your work deserves to be verified' },
+  description:
+    'Build a trusted professional identity from your projects, experience, skills and independently verified achievements. Free for students in Nigeria.',
+  openGraph: {
+    title: 'PROVEN — Your work deserves to be verified',
+    description: 'A portable professional identity built on evidence, independent verification and signed credentials.',
+    type: 'website',
+  },
+};
+
+const principles = [
+  { icon: ShieldCheck, label: 'Verifiable achievements' },
+  { icon: Lock, label: 'Secure evidence' },
+  { icon: Smartphone, label: 'Portable identity' },
+  { icon: Share2, label: 'Private sharing' },
+  { icon: KeyRound, label: 'Signed credentials' },
+];
+
+const reasons = [
+  { icon: Route, title: 'Document your journey', text: 'Projects, internships, work and contributions in one record.', href: '#journey' },
+  { icon: FileCheck2, title: 'Attach real evidence', text: 'Upload files that are integrity-checked and stored privately.', href: '#features' },
+  { icon: ShieldCheck, title: 'Get independently verified', text: 'Authorised reviewers check claims within their authority.', href: '#verification' },
+  { icon: Share2, title: 'Share on your terms', text: 'Private links with expiry dates you can revoke at any time.', href: '#sharing' },
+];
+
+const journeyTopics = [
+  { icon: FolderKanban, title: 'Academic and personal projects', text: 'Capture coursework, final-year projects and things you built on your own, with what you did and what you learned.' },
+  { icon: Briefcase, title: 'Internships and work experience', text: 'Record placements, part-time roles and SIWES with your responsibilities, dates and the organisation involved.' },
+  { icon: HeartHandshake, title: 'Contributions and achievements', text: 'Add volunteering, competitions, open-source work and awards, each linked to the evidence behind it.' },
+];
+
+const tiers = [
+  { kind: 'self', title: 'Self-reported', text: 'Your own claim, clearly labelled as such until it is reviewed.' },
+  { kind: 'verified', title: 'Independently verified', text: 'Reviewed by an authorised verifier, with the method and decision recorded.' },
+  { kind: 'signed', title: 'Signed credential', text: 'Cryptographically signed by its issuer and checkable by anyone, any time.' },
 ] as const;
-
-const journeyChecks = ['Unlimited journey records', 'Private file storage', 'Integrity-checked uploads', 'Revision history'];
-const verifyChecks = ['Independent verifiers', 'Signed ES256 credentials', 'Public credential checker', 'Suspension & revocation status'];
 
 const questions = [
   ['Can I join if my institution isn’t a partner?', 'Yes. Students across Nigeria can register. Your affiliation is labelled provisional until an authorised process verifies it.'],
+  ['Is every record on my profile verified?', 'No. Records are self-reported until an authorised verifier reviews them. PROVEN always shows which records are self-reported, verified or backed by a signed credential.'],
   ['Is a profile the same as a verified credential?', 'Your profile brings together your claims and evidence. A signed credential has its own issuer, proof and status.'],
   ['What happens when I graduate?', 'Your identity stays with you. Education affiliations remain part of your professional record.'],
-  ['Who makes hiring decisions?', 'Employers make recruitment decisions. You choose which records to share with your application.'],
+  ['Who makes hiring decisions?', 'Employers make recruitment decisions. You choose which records to share with your application. PROVEN does not guarantee employment.'],
   ['Is it free for students?', 'Core identity, basic journey records and basic sharing are free.'],
 ];
 
-function CheckList({ items }: { items: string[] }) {
-  return (
-    <ul className={styles.checkList}>
-      {items.map((item) => <li key={item}><CheckCircle2 size={17} aria-hidden="true" />{item}</li>)}
-    </ul>
-  );
-}
-
 export default function Home() {
   return (
-    <div className={`${styles.landing} ${jakarta.className}`}>
-      <div className={styles.sky} aria-hidden="true" />
+    <div className={`${styles.landing} ${inter.className}`}>
       <Reveal />
+      <LandingNav />
 
-      <div className={styles.heroFrame}>
-        <div className={styles.heroSky} aria-hidden="true"><span className={styles.sun} /></div>
-        <LandingNav />
+      <main id="main">
+        {/* ---------- Hero ---------- */}
+        <section className={styles.hero} aria-labelledby="landing-title">
+          <div className={styles.heroBackdrop} aria-hidden="true" />
+          <p className={styles.badge}><b>Free</b>Open to students at any Nigerian institution</p>
+          <h1 id="landing-title" className={styles.heroTitle}>
+            <span>Your work deserves</span> <span>to be verified.</span>
+          </h1>
+          <p className={styles.heroLede}>
+            Build a trusted professional identity from your projects, experience, skills and independently verified achievements.
+          </p>
+          <div className={styles.heroCtas}>
+            <Link className={styles.btnPrimary} href="/register">Create your free identity</Link>
+            <Link className={styles.btnWhite} href="/workspace">Explore PROVEN</Link>
+          </div>
+          <div className={styles.heroProduct}>
+            <HeroDashboard />
+          </div>
+          <div className={styles.heroFade} aria-hidden="true" />
+        </section>
 
-        <main id="main">
-          <section className={styles.hero} aria-labelledby="landing-title">
-            <div className={styles.heroCopy}>
-              <p className={styles.proofPill}>
-                <span className={styles.proofMark}><Check size={13} strokeWidth={3} aria-hidden="true" />Free</span>
-                <span className={styles.avatarStack} aria-hidden="true">
-                  {['NA', 'IO', 'CU', 'FB'].map((i) => <span key={i}>{i}</span>)}
-                </span>
-                <span>Open to students at any Nigerian institution</span>
-              </p>
-              <h1 id="landing-title">
-                Your work. Your proof. <em>Your future.</em>
-              </h1>
-              <p className={styles.heroLede}>
-                A professional identity for Nigerian students: projects, evidence and
-                verified credentials you share on your terms.
-              </p>
-              <div className={styles.heroCtas}>
-                <Link className={styles.pillDark} href="/register">Create your profile<ArrowRight size={16} aria-hidden="true" /></Link>
-                <Link className={styles.pillGlass} href="/workspace">Explore the platform</Link>
+        {/* ---------- Trust strip ---------- */}
+        <section className={`${styles.container} ${styles.trust}`} aria-labelledby="trust-title" data-reveal>
+          <h2 id="trust-title">A stronger foundation for your professional future</h2>
+          <ul className={styles.trustRow}>
+            {principles.map(({ icon: Icon, label }) => (
+              <li key={label}><Icon size={22} strokeWidth={1.8} aria-hidden="true" />{label}</li>
+            ))}
+          </ul>
+        </section>
+
+        {/* ---------- Why PROVEN ---------- */}
+        <section className={`${styles.container} ${styles.section}`} aria-labelledby="why-title" data-reveal>
+          <p className={styles.pill}>Why PROVEN</p>
+          <div className={styles.whyHead}>
+            <h2 id="why-title" className={styles.h2xl}>Everything you need to prove your professional value</h2>
+            <p className={styles.lede}>
+              From documenting your achievements to independently verifying your credentials, PROVEN gives your professional journey a trusted foundation.
+            </p>
+          </div>
+          <ul className={styles.whyGrid}>
+            {reasons.map(({ icon: Icon, title, text, href }, index) => (
+              <li key={title}>
+                <a href={href} className={`${styles.whyCard} ${index === 2 ? styles.whyCardOn : ''}`}>
+                  <span className={styles.whyIcon}><Icon size={17} aria-hidden="true" /></span>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* ---------- Features ---------- */}
+        <section id="features" className={`${styles.container} ${styles.section} ${styles.sectionTight}`} aria-labelledby="features-title" data-reveal>
+          <header className={styles.centerHead}>
+            <p className={styles.pill}>Product features</p>
+            <h2 id="features-title" className={styles.h2}>From documented claims to signed credentials</h2>
+            <p className={styles.lede}>Every part of PROVEN is designed to make your work easier to evidence, easier to trust and easier to share.</p>
+          </header>
+          <div className={styles.featureGrid3}>
+            <article className={styles.featureCard}>
+              <div className={styles.featureVisual}><ProfileMock /></div>
+              <h3>Professional identity</h3>
+              <p>A profile with your headline, institution, biography and skills that grows with every record you add.</p>
+            </article>
+            <article className={styles.featureCard}>
+              <div className={styles.featureVisual}><EvidenceMock /></div>
+              <h3>Evidence and verification</h3>
+              <p>Upload integrity-checked evidence and follow each review from submission to decision.</p>
+            </article>
+            <article className={styles.featureCard}>
+              <div className={styles.featureVisual}><CredentialMock /></div>
+              <h3>Professional credentials</h3>
+              <p>Signed credentials with a named issuer and a status anyone can check publicly.</p>
+            </article>
+          </div>
+          <div className={styles.featureGrid2}>
+            <article className={styles.featureCard}>
+              <div className={`${styles.featureVisual} ${styles.featureVisualWide}`}><StatusBoardMock /></div>
+              <h3>Know where every claim stands</h3>
+              <p>Self-reported, pending review or verified. Every record carries an honest status.</p>
+            </article>
+            <article className={styles.featureCard}>
+              <div className={`${styles.featureVisual} ${styles.featureVisualWide}`}><GrowthMock /></div>
+              <h3>Watch your record grow</h3>
+              <p>See your documented work build up term by term, from first project to final year.</p>
+            </article>
+          </div>
+          <p className={styles.note}>Product previews use illustrative sample data.</p>
+        </section>
+
+        {/* ---------- Journey ---------- */}
+        <section id="journey" className={`${styles.container} ${styles.section}`} aria-labelledby="journey-title" data-reveal>
+          <div className={styles.split}>
+            <div className={styles.splitCopy}>
+              <h2 id="journey-title" className={styles.h2}>Manage your professional journey</h2>
+              <p className={styles.lede}>Document everything you’ve worked on and link the evidence behind it, so your record tells the full story.</p>
+              <div className={styles.accordion}>
+                {journeyTopics.map(({ icon: Icon, title, text }, index) => (
+                  <details key={title} name="journey-topics" open={index === 0}>
+                    <summary><Icon size={16} aria-hidden="true" />{title}<ChevronDown size={16} className={styles.chev} aria-hidden="true" /></summary>
+                    <p>{text}</p>
+                  </details>
+                ))}
               </div>
             </div>
-
-            <figure className={styles.heroPeople} aria-label="Illustrative examples of PROVEN records">
-              {heroPeople.map(({ initials, tone, chip, icon: Icon, caption }) => (
-                <div key={initials} className={styles.personSlot}>
-                  {/* TODO real photo: replace the initials portrait with next/image once licensed photography exists. */}
-                  <div className={`${styles.portrait} ${styles[tone]}`}>
-                    <span className={styles.portraitInitials} aria-hidden="true">{initials}</span>
-                    <span className={styles.personChip}><Icon size={14} aria-hidden="true" />{chip}</span>
-                  </div>
-                  <p>{caption}</p>
-                </div>
-              ))}
-              <figcaption className={styles.illustrative}>Illustrative example</figcaption>
-            </figure>
-          </section>
-        </main>
-      </div>
-
-      <div className={styles.sheets}>
-        <section className={styles.sheet} id="platform" aria-labelledby="platform-title" data-reveal>
-          <header className={styles.sheetHead}>
-            <h2 id="platform-title">Proof on your terms</h2>
-            <p>PROVEN brings everything you’ve built into one record that grows with you, from your first project to your next role.</p>
-          </header>
-          <div className={styles.productGrid}>
-            <article className={styles.productCard}>
-              <span className={styles.coin}><Fingerprint size={20} aria-hidden="true" /></span>
-              <h3>Journey &amp; evidence</h3>
-              <p className={styles.productLede}>Document projects and attach the evidence behind them.</p>
-              <CheckList items={journeyChecks} />
-              <div className={styles.mockPanel} role="img" aria-label="Example journey record with an integrity-checked test report and a three-step timeline">
-                <div className={styles.tabs} aria-hidden="true"><span className={styles.tabActive}>Projects</span><span>Evidence</span></div>
-                <div className={styles.mockRecord} aria-hidden="true">
-                  <strong>Solar-powered irrigation prototype</strong>
-                  <span className={styles.fileRow}><FileText size={15} />Test report.pdf<small>SHA-256 checked</small></span>
-                </div>
-                <ol className={styles.miniTimeline} aria-hidden="true">
-                  <li><b>Mar</b>Sensor circuit designed</li>
-                  <li><b>Jun</b>First field test logged</li>
-                  <li><b>Oct</b>Evidence submitted for review</li>
-                </ol>
-              </div>
-            </article>
-
-            <article className={`${styles.productCard} ${styles.bloom}`}>
-              <span className={styles.coin}><ShieldCheck size={20} aria-hidden="true" /></span>
-              <h3>Verification &amp; credentials</h3>
-              <p className={styles.productLede}>Independent review. Signed credentials anyone can check.</p>
-              <CheckList items={verifyChecks} />
-              <div className={`${styles.mockPanel} ${styles.phoneStage}`} role="img" aria-label="Example signed credential with status valid, verified by a project supervisor">
-                <div className={styles.phone} aria-hidden="true">
-                  <span className={styles.notch} />
-                  <div className={styles.credential}>
-                    <small>Professional Achievement Credential</small>
-                    <div className={styles.issuerRow}><span className={styles.mono}>UNI</span><span>Issued by<br /><b>Faculty of Engineering</b></span></div>
-                    <span className={styles.statusValid}><CheckCircle2 size={14} />Status: Valid</span>
-                  </div>
-                </div>
-                <div className={styles.floatCard} aria-hidden="true">
-                  <BadgeCheck size={18} />
-                  <span>Verified by<br /><b>Project supervisor</b></span>
-                </div>
-                <span className={styles.checkPill} aria-hidden="true">Check credential →</span>
-              </div>
-            </article>
+            <div className={`${styles.panel} ${styles.splitVisual}`}><JourneyMock /></div>
           </div>
         </section>
 
-        <section className={styles.sheet} id="how" aria-labelledby="how-title" data-reveal>
-          <header className={styles.sheetHead}>
-            <h2 id="how-title">Verification is independent and secure</h2>
-            <p>Every claim is backed by evidence, reviewed by someone with real authority and recorded so it can’t quietly change.</p>
-          </header>
-          <ol className={styles.trustGrid}>
-            <li className={styles.trustCard}>
-              <h3>1. Add your work.</h3>
-              <p>Upload evidence. We check file integrity and scan it before anyone sees it.</p>
-              <div className={styles.connect} aria-hidden="true">
-                <span className={styles.tile}><FileText size={22} /><small>Your file</small></span>
-                <span className={styles.dash}><LockKeyhole size={14} /><small>Integrity check passed</small></span>
-                <span className={styles.tile}><span className={styles.tileLogo}><Check size={18} strokeWidth={3} /></span><small>PROVEN</small></span>
-              </div>
-            </li>
-            <li className={`${styles.trustCard} ${styles.bloom}`}>
-              <h3>2. An independent reviewer checks it.</h3>
-              <p>Verifiers can only review within their organisation’s authority, and every decision is recorded.</p>
-              <div className={styles.reviewCard} aria-hidden="true">
-                <span className={styles.reviewTop}><UserRound size={16} />Assigned reviewer</span>
-                <dl>
-                  <div><dt>Method</dt><dd>Document review</dd></div>
-                  <div><dt>Rationale</dt><dd>Test data matches supervisor logs</dd></div>
-                </dl>
-                <span className={styles.statusValid}><CheckCircle2 size={14} />Approved</span>
-              </div>
-            </li>
-            <li className={styles.trustCard}>
-              <h3>3. You get a credential anyone can check.</h3>
-              <p>Your credential is signed, and its status can be checked publicly at any time.</p>
-              <div className={styles.orbit} aria-hidden="true">
-                <span className={styles.orbitTop}><ShieldCheck size={18} /></span>
-                <span className={styles.orbitUser}><UserRound size={26} /></span>
-                {['UNI', 'ORG', 'CO', 'ISS'].map((m, i) => <span key={m} className={`${styles.mono} ${styles[`o${i}`]}`}>{m}</span>)}
-              </div>
-            </li>
-          </ol>
-        </section>
-
-        <section className={styles.sheet} id="who" aria-labelledby="who-title" data-reveal>
-          <header className={styles.sheetHead}>
-            <h2 id="who-title">Who PROVEN is for</h2>
-            <p>One shared record, three kinds of people who rely on it.</p>
-          </header>
-          <AudienceCarousel />
-        </section>
-
-        <section className={`${styles.sheet} ${styles.ctaSheet}`} aria-labelledby="cta-title" data-reveal>
-          <div className={styles.ctaBanner}>
-            <div>
-              <h2 id="cta-title">What if your final-year project could open your next door?</h2>
-              <p>Create your record today. Verification and sharing are built in.</p>
-              <Link className={styles.pillDark} href="/register">Create your free identity<ArrowRight size={16} aria-hidden="true" /></Link>
-            </div>
-            <div className={styles.ctaVisual} aria-hidden="true">
-              <div className={`${styles.ctaPortrait} ${styles.toneMint}`}><span className={styles.portraitInitials}>AO</span></div>
-              <div className={styles.toast}>
-                <span className={styles.toastTop}><span className={styles.tileLogo}><Check size={12} strokeWidth={3} /></span>PROVEN<small>now</small></span>
-                <span><FileCheck2 size={14} />Verification complete: Solar irrigation prototype</span>
-              </div>
+        {/* ---------- Identity ---------- */}
+        <section className={`${styles.container} ${styles.section} ${styles.sectionTight}`} aria-labelledby="identity-title" data-reveal>
+          <div className={`${styles.split} ${styles.splitReverse}`}>
+            <div className={`${styles.panel} ${styles.splitVisual}`}><IdentityMock /></div>
+            <div className={styles.splitCopy}>
+              <h2 id="identity-title" className={styles.h2}>Take control of your professional identity</h2>
+              <p className={styles.lede}>One profile that brings together who you are, what you can do and what you’ve achieved, with you deciding what others see.</p>
+              <ul className={styles.bullets}>
+                <li>Manage your headline, institution and biography</li>
+                <li>Showcase skills linked to real evidence</li>
+                <li>Keep a history of every credential you receive</li>
+                <li>Choose what is public. Everything is private by default</li>
+              </ul>
+              <Link href="/workspace/profile" className={styles.textLink}>See the profile workspace<ArrowRight size={15} aria-hidden="true" /></Link>
             </div>
           </div>
         </section>
 
-        <section className={styles.sheet} aria-labelledby="share-title" data-reveal>
-          <h2 id="share-title" className={styles.leftTitle}>Sharing is private and simple</h2>
-          <ShareStepper />
+        {/* ---------- Verification ---------- */}
+        <section id="verification" className={`${styles.container} ${styles.section}`} aria-labelledby="verification-title" data-reveal>
+          <div className={styles.split}>
+            <div className={styles.splitCopy}>
+              <h2 id="verification-title" className={styles.h2}>Make your achievements independently verifiable</h2>
+              <p className={styles.lede}>Verification is never automatic. An authorised verifier reviews your evidence, records their decision, and the issuer can sign a credential anyone can check.</p>
+              <ul className={styles.tiers}>
+                {tiers.map(({ kind, title, text }) => (
+                  <li key={kind} className={styles[`tier_${kind}`]}>
+                    <span className={styles.tierIcon}>{kind === 'self' ? <UserRound size={15} aria-hidden="true" /> : kind === 'verified' ? <ShieldCheck size={15} aria-hidden="true" /> : <BadgeCheck size={15} aria-hidden="true" />}</span>
+                    <span><b>{title}</b>{text}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link href="/verify" className={styles.textLink}>Check a credential<ArrowRight size={15} aria-hidden="true" /></Link>
+            </div>
+            <div className={`${styles.panel} ${styles.splitVisual}`}><VerificationMock /></div>
+          </div>
         </section>
 
-        <section className={styles.sheet} aria-labelledby="faq-title" data-reveal>
+        {/* ---------- Sharing ---------- */}
+        <section id="sharing" className={`${styles.container} ${styles.section} ${styles.sectionTight}`} aria-labelledby="sharing-title" data-reveal>
+          <ShareDemo />
+        </section>
+
+        {/* ---------- Opportunities ---------- */}
+        <section id="opportunities" className={`${styles.container} ${styles.section}`} aria-labelledby="opportunities-title" data-reveal>
+          <header className={styles.centerHead}>
+            <p className={styles.pill}>Recruitment</p>
+            <h2 id="opportunities-title" className={styles.h2}>Connect verified talent with real opportunities</h2>
+            <p className={styles.lede}>Verified employers post roles. You apply with the records you choose to share, and they review evidence instead of guesswork.</p>
+          </header>
+          <div className={`${styles.panel} ${styles.panelWide}`}><RecruitmentMock /></div>
+          <div className={styles.recruitFoot}>
+            <p className={styles.note}>Employers make their own hiring decisions. PROVEN helps you present your work; it does not guarantee employment.</p>
+            <div className={styles.recruitLinks}>
+              <Link href="/workspace/opportunities" className={styles.textLink}>Browse opportunities<ArrowRight size={15} aria-hidden="true" /></Link>
+              <Link href="/workspace/employer" className={styles.textLink}>For employers<ArrowUpRight size={15} aria-hidden="true" /></Link>
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- FAQ ---------- */}
+        <section id="faq" className={`${styles.container} ${styles.section} ${styles.sectionTight}`} aria-labelledby="faq-title" data-reveal>
           <div className={styles.faq}>
             <div>
-              <h2 id="faq-title">Frequently asked questions</h2>
-              <p className={styles.muted}>
-                Still curious? You can also <Link href="/verify">check a credential</Link> or read how we
-                handle your data in our <Link href="/privacy">privacy notice</Link>.
+              <p className={styles.pill}>FAQ</p>
+              <h2 id="faq-title" className={styles.h2}>Frequently asked questions</h2>
+              <p className={styles.lede}>
+                Still curious? <Link href="/verify">Check a credential</Link> or read how we handle your data in our{' '}
+                <Link href="/privacy">privacy notice</Link>.
               </p>
             </div>
-            <div className={styles.faqList}>
+            <div className={styles.accordion}>
               {questions.map(([question, answer]) => (
                 <details key={question}>
-                  <summary>{question}<ChevronDown size={18} aria-hidden="true" /></summary>
+                  <summary>{question}<ChevronDown size={16} className={styles.chev} aria-hidden="true" /></summary>
                   <p>{answer}</p>
                 </details>
               ))}
@@ -227,28 +264,53 @@ export default function Home() {
           </div>
         </section>
 
-        <section className={`${styles.sheet} ${styles.finalSheet}`} aria-labelledby="final-title" data-reveal>
-          <p className={styles.finalEyebrow}>Free for students</p>
-          <h2 id="final-title">Give your work a place to live.</h2>
-          <p>Start your professional record today and take it with you wherever you go next.</p>
-          <div className={styles.finalCtas}>
-            <Link className={styles.pillLime} href="/register">Create your free identity<ArrowRight size={16} aria-hidden="true" /></Link>
-            <Link className={styles.pillOutline} href="/login">I already have an account</Link>
+        {/* ---------- Final CTA ---------- */}
+        <section className={styles.ctaWrap} aria-labelledby="cta-title" data-reveal>
+          <div className={styles.cta}>
+            <div className={styles.heroBackdrop} aria-hidden="true" />
+            <p className={styles.badge}><b><Sparkles size={12} aria-hidden="true" /></b>Free for students</p>
+            <h2 id="cta-title" className={styles.ctaTitle}>Your achievements deserve a permanent place.</h2>
+            <p className={styles.heroLede}>Start building a professional identity that grows with you.</p>
+            <div className={styles.heroCtas}>
+              <Link className={styles.btnPrimary} href="/register">Create your free identity</Link>
+              <Link className={styles.btnWhite} href="/login">Sign in</Link>
+            </div>
           </div>
         </section>
-      </div>
+      </main>
 
       <footer className={styles.footer}>
-        <div className={styles.footerBrand}>
-          <Logo />
-          <p>A portable professional identity for students across Nigeria.</p>
+        <div className={`${styles.container} ${styles.footerGrid}`}>
+          <div className={styles.footerBrand}>
+            <Logo />
+            <p>A portable professional identity for students across Nigeria, built on evidence, independent verification and signed credentials.</p>
+          </div>
+          <nav aria-label="Platform">
+            <h2>Platform</h2>
+            <a href="#features">Features</a>
+            <a href="#journey">Professional journey</a>
+            <a href="#verification">Verification</a>
+            <a href="#sharing">Sharing</a>
+            <a href="#opportunities">Opportunities</a>
+          </nav>
+          <nav aria-label="Product">
+            <h2>Product</h2>
+            <Link href="/workspace">Explore the workspace</Link>
+            <Link href="/verify">Check a credential</Link>
+            <Link href="/privacy">Privacy notice</Link>
+            <a href="#faq">FAQ</a>
+          </nav>
+          <nav aria-label="Account">
+            <h2>Account</h2>
+            <Link href="/register">Create your free identity</Link>
+            <Link href="/login">Sign in</Link>
+            <Link href="/recover">Recover access</Link>
+          </nav>
         </div>
-        <nav aria-label="Footer">
-          <Link href="/verify">Check a credential</Link>
-          <Link href="/privacy">Privacy notice</Link>
-          <Link href="/login">Sign in</Link>
-        </nav>
-        <small>© {new Date().getFullYear()} PROVEN</small>
+        <div className={`${styles.container} ${styles.footerBottom}`}>
+          <small>© {new Date().getFullYear()} PROVEN. All rights reserved.</small>
+          <small>Product previews on this page use illustrative sample data.</small>
+        </div>
       </footer>
     </div>
   );
