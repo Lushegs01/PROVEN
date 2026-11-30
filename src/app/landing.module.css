@@ -1,16 +1,10 @@
 /* PROVEN landing: icy-blue, white-surface SaaS layout. Mini UIs live in _landing/*.module.css. */
 
 .landing {
-  --ink: #101820;
-  --ink-2: #2b3440;
-  --muted: #687582;
-  --faint: #98a3af;
-  --blue: #2376e8;
-  --blue-deep: #1558c9;
-  --blue-pale: #edf5ff;
-  --surface: #f6f9fd;
-  --surface-muted: #f8fafc;
-  --line: #e7edf4;
+  /* Colours come from the shared tokens in app/globals.css (--ink, --muted, --line, --surface…). */
+  --blue: var(--brand);
+  --blue-deep: var(--brand-strong);
+  --blue-pale: var(--brand-soft);
   --container: 1200px;
   --gutter: clamp(16px, 4vw, 40px);
   --nav-h: 64px;
@@ -33,15 +27,7 @@
   font-weight: 500;
 }
 
-.landing :global(.logo) { font-size: 24px; letter-spacing: -1.2px; font-weight: 700; color: var(--ink); }
-.landing :global(.logo-icon) {
-  width: 26px;
-  height: 28px;
-  background: linear-gradient(180deg, #4c97f6, var(--blue-deep));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 6px 12px -6px var(--blue);
-}
-.landing :global(.logo-icon) svg { width: 18px; height: 18px; }
-.landing :global(.logo-dot) { color: var(--blue); margin-left: -7px; }
+/* The logo uses the shared .logo styles from app/globals.css. */
 
 .landing a:focus-visible,
 .landing button:focus-visible,
@@ -76,10 +62,10 @@
 
 .btnPrimary {
   color: #fff;
-  background: linear-gradient(180deg, #5aa1f7 0%, var(--blue) 60%, #1e6bd9 100%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 0 0 1px #1f6ddc, 0 12px 26px -12px rgb(35 118 232 / 85%);
+  background: linear-gradient(180deg, var(--brand-bright) 0%, var(--brand) 70%, var(--brand-strong) 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 0 0 1px var(--brand-strong), 0 12px 26px -12px rgb(11 86 174 / 85%);
 }
-.btnPrimary:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 0 0 1px #1f6ddc, 0 16px 30px -12px rgb(35 118 232 / 95%); }
+.btnPrimary:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 35%), 0 0 0 1px var(--brand-strong), 0 16px 30px -12px rgb(11 86 174 / 95%); }
 
 .btnWhite {
   color: var(--ink);
@@ -93,8 +79,8 @@
   padding: 0 20px;
   font-size: 14px;
   color: #fff;
-  background: linear-gradient(180deg, #2b3542, #0f151c);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), 0 8px 16px -8px rgb(16 24 32 / 60%);
+  background: linear-gradient(180deg, var(--navy), var(--navy-deep));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), 0 8px 16px -8px rgb(7 29 61 / 60%);
 }
 .btnDark:hover { transform: translateY(-1px); }
 
@@ -132,14 +118,14 @@
   background: rgb(255 255 255 / 94%);
   border: 1px solid rgb(255 255 255 / 90%);
   border-radius: 14px;
-  box-shadow: 0 1px 2px rgb(16 24 32 / 4%), 0 10px 30px -16px rgb(27 62 112 / 25%);
+  box-shadow: 0 1px 2px rgb(11 37 68 / 4%), 0 10px 30px -16px rgb(27 62 112 / 25%);
   backdrop-filter: blur(14px);
   transition: box-shadow 0.3s, border-color 0.3s;
 }
 
 .navScrolled {
   border-color: var(--line);
-  box-shadow: 0 1px 2px rgb(16 24 32 / 5%), 0 16px 40px -18px rgb(27 62 112 / 35%);
+  box-shadow: 0 1px 2px rgb(11 37 68 / 5%), 0 16px 40px -18px rgb(27 62 112 / 35%);
 }
 
 .navLinks { display: flex; gap: 32px; font-size: 14px; color: var(--ink-2); }
@@ -261,7 +247,7 @@
   height: 24px;
   padding: 0 10px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #4c97f6, var(--blue));
+  background: linear-gradient(180deg, var(--brand-bright), var(--brand));
   color: #fff;
   font-size: 12px;
   font-weight: 550;
@@ -278,7 +264,7 @@
 }
 
 .heroTitle span {
-  background: linear-gradient(95deg, #0f1720 0%, #1e2834 50%, #73859b 100%);
+  background: linear-gradient(95deg, var(--ink) 0%, #173a63 50%, #6f8cab 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -389,13 +375,13 @@
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: #56636f;
+  color: var(--muted);
   font-size: 17px;
   font-weight: 600;
   letter-spacing: -0.025em;
   white-space: nowrap;
 }
-.trustRow svg { color: #3f4b57; }
+.trustRow svg { color: var(--ink-2); }
 
 /* ---------- Why PROVEN ---------- */
 
@@ -448,14 +434,14 @@
 .whyCardOn {
   border-color: transparent;
   background:
-    radial-gradient(90% 70% at 20% 0%, rgb(255 255 255 / 28%), transparent 60%),
-    linear-gradient(180deg, #6ea9f5 0%, #3f88ee 55%, var(--blue) 100%);
-  box-shadow: 0 20px 40px -20px rgb(35 118 232 / 70%);
+    radial-gradient(circle at 88% 10%, #3aa2ff66, transparent 55%),
+    linear-gradient(155deg, var(--navy), var(--navy-deep) 80%);
+  box-shadow: 0 20px 40px -20px rgb(10 58 118 / 70%);
 }
 .whyCardOn .whyIcon { border-color: rgb(255 255 255 / 35%); background: rgb(255 255 255 / 18%); color: #fff; }
 .whyCardOn h3 { color: #fff; }
 .whyCardOn p { color: rgb(255 255 255 / 82%); }
-.whyCardOn:hover { border-color: transparent; box-shadow: 0 26px 50px -22px rgb(35 118 232 / 80%); }
+.whyCardOn:hover { border-color: transparent; box-shadow: 0 26px 50px -22px rgb(10 58 118 / 80%); }
 
 /* ---------- Features ---------- */
 
@@ -519,7 +505,7 @@
   border: 1px solid var(--line);
   border-radius: 12px;
   background: #fff;
-  box-shadow: 0 1px 2px rgb(16 24 32 / 4%);
+  box-shadow: 0 1px 2px rgb(11 37 68 / 4%);
   transition: background 0.25s, border-color 0.25s;
 }
 
@@ -568,10 +554,10 @@
 }
 .tiers b { display: block; margin-bottom: 2px; color: var(--ink); font-weight: 600; }
 .tierIcon { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 9px; }
-.tier_self .tierIcon { background: #f1f4f7; color: #56616d; }
-.tier_verified .tierIcon { background: #e9f2ff; color: var(--blue); }
+.tier_self .tierIcon { background: #eef3f8; color: var(--muted); }
+.tier_verified .tierIcon { background: var(--brand-soft); color: var(--blue); }
 .tier_signed { border-color: #d4e4fa; background: linear-gradient(180deg, #f3f8ff, #fff); }
-.tier_signed .tierIcon { background: linear-gradient(180deg, #4c97f6, var(--blue-deep)); color: #fff; }
+.tier_signed .tierIcon { background: linear-gradient(180deg, var(--brand-bright), var(--brand)); color: #fff; }
 
 /* Share steps */
 
@@ -604,7 +590,7 @@
   font-weight: 600;
 }
 .stepOn { border-color: #d4e4fa !important; background: linear-gradient(180deg, #edf5ff, #f8fbff) !important; color: var(--ink) !important; }
-.stepOn .stepNo { border-color: transparent; background: linear-gradient(180deg, #4c97f6, var(--blue)); color: #fff; }
+.stepOn .stepNo { border-color: transparent; background: linear-gradient(180deg, var(--brand-bright), var(--brand)); color: #fff; }
 
 /* Recruitment */
 

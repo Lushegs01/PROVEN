@@ -1,30 +1,9 @@
 /*
- * Workspace theme — aligns the signed-in app with the landing page's blue brand.
- * Everything is scoped under .app-shell so public pages keep their own styles.
+ * Workspace shell — sidebar, top bar and overview dashboard.
+ * Colours, type and shared controls (buttons, inputs, badges, panels) come from the tokens
+ * and components in app/globals.css, so the workspace and public pages stay in step.
  */
-.app-shell {
-  --ink: #0b2544;
-  --muted: #5a7390;
-  --green: #0b56ae;
-  --green-light: #edf5fe;
-  --brand: #0b56ae;
-  --brand-strong: #08458f;
-  --brand-soft: #e8f2fe;
-  --cream: #f3f8fd;
-  --line: #dde8f3;
-  --surface: #fff;
-  --shadow-sm: 0 1px 2px #0b25440a;
-  --shadow-md: 0 18px 40px -28px #0b4a8f59;
-  background: var(--cream);
-  color: var(--ink);
-  font-family: Geist, Inter, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
-  font-size: 14px;
-}
-
-/* ---------- Brand mark ---------- */
-.app-shell .logo { font-size: 26px; gap: 8px; }
-.app-shell .logo-icon { background: #1168cf; color: #fff; width: 26px; height: 28px; }
-.app-shell .logo-dot { color: #3188e9; }
+.app-shell { background: var(--surface); color: var(--ink); }
 
 /* ---------- Sidebar ---------- */
 .app-shell .sidebar {
@@ -95,14 +74,6 @@
 .app-shell .account-block > div { min-width: 0; flex: 1; }
 .app-shell .account-block strong { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .app-shell .account-block small { font-size: 11.5px; }
-.app-shell .avatar {
-  flex-shrink: 0;
-  background: linear-gradient(150deg, #1678e6, #0a4fa3);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 650;
-  letter-spacing: .02em;
-}
 
 /* ---------- Top bar ---------- */
 .app-shell .app-body { margin-left: 248px; width: calc(100% - 248px); }
@@ -119,88 +90,11 @@
 .app-shell .breadcrumb { font-size: 13px; color: #7d93ab; }
 .app-shell .breadcrumb span:last-child { color: var(--ink); font-weight: 600; }
 .app-shell .app-header > div:last-child { gap: 14px; }
-.app-shell .icon-button { color: #5a7390; border-radius: 10px; transition: background-color 140ms ease; }
-.app-shell .icon-button:hover { background: #f1f7fe; color: var(--brand); }
-.app-shell .mode-pill {
-  font-size: 10.5px;
-  font-weight: 650;
-  letter-spacing: .08em;
-  padding: 5px 11px;
-  border: 1px solid #f0dca6;
-  background: #fff8e6;
-  color: #8a6512;
-}
 
 /* ---------- Content area ---------- */
-.app-shell .workspace-content { max-width: 1320px; padding: 32px 36px 56px; }
-.app-shell .notice {
-  align-items: center;
-  padding: 12px 16px;
-  border-radius: 12px;
-  border: 1px solid #f0dca6;
-  background: #fffaee;
-  color: #7a5a12;
-  font-size: 13px;
-  line-height: 1.5;
-}
-.app-shell .notice svg { color: #b0821c; }
-.app-shell .notice a { font-weight: 600; }
-.app-shell .eyebrow { font-size: 11.5px; letter-spacing: .14em; color: var(--brand); }
-.app-shell .section-heading { margin-bottom: 26px; align-items: flex-end; }
-.app-shell .section-heading h1 { font-size: clamp(28px, 3vw, 36px); letter-spacing: -.04em; font-weight: 600; margin: 6px 0 8px; }
-.app-shell .section-heading p.muted { font-size: 15px; }
 .app-shell h1, .app-shell h2, .app-shell h3 { color: inherit; }
-
-/* ---------- Shared controls ---------- */
-.app-shell .button {
-  gap: 10px;
-  border-radius: 10px;
-  border-color: var(--brand);
-  background: var(--brand);
-  font-weight: 600;
-  box-shadow: 0 8px 18px -12px #0b56ae;
-}
-.app-shell .button:hover { background: var(--brand-strong); border-color: var(--brand-strong); }
-.app-shell .button.small { padding: 10px 16px; font-size: 13px; gap: 8px; }
-.app-shell .button.secondary { background: #fff; color: var(--brand); border-color: #c9ddf2; box-shadow: none; }
-.app-shell .button.secondary:hover { background: var(--brand-soft); }
-.app-shell .text-link { color: var(--brand); gap: 6px; }
-.app-shell .text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
-.app-shell input, .app-shell textarea, .app-shell select { border-color: #d3e2f1; border-radius: 10px; font-size: 14px; }
-.app-shell input:focus, .app-shell textarea:focus, .app-shell select:focus { border-color: #4f93e0; outline: 3px solid #d8e9fd; }
-.app-shell .field { font-size: 13px; }
-.app-shell .field small { font-size: 12px; }
-.app-shell .checkbox-field { font-size: 13px; }
-.app-shell .chip { border-radius: 6px; background: #eef5fd; color: #3d6590; font-size: 11.5px; padding: 3px 8px; }
-.app-shell .badge { border-radius: 6px; font-size: 11.5px; padding: 3px 8px; border-color: #dde8f3; background: #f6f9fc; color: #56708c; }
-.app-shell .badge.verified { background: #e3f6ec; color: #11734a; border-color: #c4ead6; }
-.app-shell .badge.pending { background: #fff6e0; color: #8a6512; border-color: #f0dca6; }
-.app-shell .panel, .app-shell .list-card, .app-shell .detail-content, .app-shell .stat, .app-shell .form {
-  border-color: var(--line);
-  border-radius: 16px;
-  box-shadow: var(--shadow-sm);
-}
-.app-shell .list-card { padding: 22px 24px; transition: border-color 160ms ease, box-shadow 160ms ease; }
-.app-shell .list-card:hover { border-color: #b5d5f3; box-shadow: var(--shadow-md); }
-.app-shell .list-card p, .app-shell .detail-content p { font-size: 14px; }
-.app-shell .list-card-top, .app-shell .list-card-footer { font-size: 12.5px; }
-.app-shell .list-card-footer .button, .app-shell .toolbar .button { font-size: 13px; }
-.app-shell .empty { border-color: #c9ddf2; border-radius: 16px; }
-.app-shell .empty-mark { background: var(--brand-soft); color: var(--brand); }
-.app-shell .empty p { font-size: 14px; }
-.app-shell .empty .button { font-size: 13px; }
-.app-shell .skeleton { background: linear-gradient(90deg, #e8f0f9, #f6f9fd, #e8f0f9); background-size: 200% 100%; }
-.app-shell .tip { border-color: #d6e7f8; background: #f3f8fe; color: #5a7390; font-size: 13px; border-radius: 12px; line-height: 1.55; }
-.app-shell .tip strong { color: var(--brand); font-weight: 650; align-items: center; }
-.app-shell .company-icon { background: var(--brand-soft); color: var(--brand); border-radius: 10px; }
-
-/* ---------- Panels ---------- */
-.app-shell .panel-header { padding: 18px 22px; border-color: var(--line); }
-.app-shell .panel-header h2 { font-size: 17px; font-weight: 650; letter-spacing: -.02em; }
-.app-shell .panel-header { gap: 12px; }
-.app-shell .panel-header a { white-space: nowrap; font-size: 13px; color: var(--brand); font-weight: 600; }
-.app-shell .panel-header a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.app-shell .panel-body { padding: 22px; }
+/* Keeps eyebrows inside panels (e.g. `.dash-hero p`, `.dash-trust p`) at eyebrow size and colour. */
+.app-shell .eyebrow { font-size: 11.5px; letter-spacing: .14em; color: var(--brand); }
 
 /* ---------- Overview dashboard ---------- */
 .dash-hero {
@@ -215,10 +109,7 @@
   padding: clamp(24px, 3.4vw, 40px);
   border-radius: 22px;
   color: #fff;
-  background:
-    radial-gradient(circle at 88% 10%, #3aa2ff66, transparent 50%),
-    radial-gradient(ellipse 60% 90% at 0% 120%, #1c7cf080, transparent 70%),
-    linear-gradient(155deg, #0d4a94, #071d3d 75%);
+  background: var(--hero-gradient);
   box-shadow: 0 30px 60px -36px #0a3a76;
 }
 .dash-hero::before {
