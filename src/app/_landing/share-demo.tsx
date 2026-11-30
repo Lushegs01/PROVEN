@@ -1,16 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { BadgeCheck, CalendarClock, Check, Copy, Eye, Link2, Link2Off, Lock, Share2, ShieldCheck } from 'lucide-react';
+import { CalendarClock, Check, Copy, Link2, Link2Off, Share2, ShieldCheck } from 'lucide-react';
 import { IconTile, Status } from './mock-ui';
 import styles from '../landing.module.css';
 import m from './mocks.module.css';
 
 const steps = [
   { title: 'Select specific records', text: 'Choose exactly which projects, evidence and credentials an employer sees.' },
-  { title: 'Create a private link', text: 'Generate a unique link for one recipient. Nothing else on your profile is exposed.' },
+  { title: 'Create a private link', text: 'Generate a unique link. It shows your name, headline and bio, plus only the records you selected.' },
   { title: 'Set an expiry', text: 'Links expire automatically after the period you choose.' },
-  { title: 'Control access', text: 'See when the link was opened and decide whether files can be downloaded.' },
+  { title: 'Manage your links', text: 'See every link you’ve created, which records it includes and when it expires.' },
   { title: 'Revoke at any time', text: 'Changed your mind? Revoke the link and access ends immediately.' },
 ];
 
@@ -41,7 +41,7 @@ function Screen({ step }: { step: number }) {
         <span className={m.micro}>Share link</span>
         <div className={m.linkField}><Link2 size={13} />proven.ng/share/•••••••<b><Copy size={11} />Copy</b></div>
         <div className={m.accessRow}><IconTile icon={ShieldCheck} /><span className={m.stack}><b className={m.strong}>2 records included</b><span className={m.muted}>Solar irrigation prototype, Data analysis short course</span></span></div>
-        <p className={m.muted}>Only people with this link can view the selected records.</p>
+        <p className={m.muted}>Recipients see your name, headline and bio, plus the selected records. Nothing else from your profile.</p>
       </>
     );
   }
@@ -57,10 +57,10 @@ function Screen({ step }: { step: number }) {
   if (step === 3) {
     return (
       <>
-        <span className={m.micro}>Access</span>
-        <div className={m.accessRow}><IconTile icon={Eye} /><span className={m.stack}><b className={m.strong}>Viewed 2 times</b><span className={m.muted}>Last opened today, 09:14</span></span></div>
-        <div className={m.accessRow}><IconTile icon={Lock} tone="plain" /><span className={m.stack}><b className={m.strong}>Allow file downloads</b><span className={m.muted}>Recipients can only view files</span></span><span className={`${m.toggle} ${m.toggleOff}`} /></div>
-        <div className={m.accessRow}><IconTile icon={BadgeCheck} tone="plain" /><span className={m.stack}><b className={m.strong}>Show verification status</b><span className={m.muted}>Recommended</span></span><span className={m.toggle} /></div>
+        <span className={m.micro}>Your share links</span>
+        <div className={m.accessRow}><IconTile icon={Link2} /><span className={m.stack}><b className={m.strong}>2 records</b><span className={m.muted}>Expires 14 Dec 2026</span></span><Status kind="valid" label="Active" /></div>
+        <div className={m.accessRow}><IconTile icon={Link2} tone="plain" /><span className={m.stack}><b className={m.strong}>1 record</b><span className={m.muted}>Expired 2 Oct 2026</span></span><Status kind="self" label="Expired" /></div>
+        <div className={m.accessRow}><IconTile icon={Link2Off} tone="plain" /><span className={m.stack}><b className={m.strong}>3 records</b><span className={m.muted}>Revoked 18 Sep 2026</span></span><Status kind="self" label="Revoked" /></div>
       </>
     );
   }
