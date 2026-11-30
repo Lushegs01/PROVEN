@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Inter } from 'next/font/google';
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Briefcase, ChevronDown, FileCheck2, FolderKanban, HeartHandshake,
   KeyRound, Lock, Route, Share2, ShieldCheck, Smartphone, Sparkles, UserRound,
@@ -16,7 +15,6 @@ import {
 } from './_landing/product-mocks';
 import styles from './landing.module.css';
 
-const inter = Inter({ subsets: ['latin'], display: 'swap' });
 
 export const metadata: Metadata = {
   title: { absolute: 'PROVEN — Your work deserves to be verified' },
@@ -67,7 +65,7 @@ const questions = [
 
 export default function Home() {
   return (
-    <div className={`${styles.landing} ${inter.className}`}>
+    <div className={styles.landing}>
       <Reveal />
       <LandingNav />
 
