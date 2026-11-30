@@ -18,6 +18,7 @@ describe('share link lifetime',()=>{
     expect(name).toBe('create_share');expect(args.selected).toEqual([record]);
     const days=(new Date(args.expires).getTime()-before)/86400000;expect(days).toBeGreaterThan(6.99);expect(days).toBeLessThan(7.01);
   });
+  it('keeps the 30-day option a few minutes under the database limit',async()=>{const before=Date.now();await workflow.POST(post({action:'share',selected:[record],expires_in_days:'30'}));const [,args]=rpc.mock.calls[0] as [string,{expires:string}];const ms=new Date(args.expires).getTime()-before;expect(ms).toBeLessThan(30*86400000-4*60000);expect(ms).toBeGreaterThan(30*86400000-6*60000)});
   it('rejects lifetimes over 30 days',async()=>{expect((await workflow.POST(post({action:'share',selected:[record],expires_in_days:'45'}))).status).toBe(400);expect(rpc).not.toHaveBeenCalled()});
 });
 

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { database } from '@/lib/supabase/server';
 import { sameOrigin, failure, checked } from '@/lib/http';
+import { enabledOAuthProviders, oauthProviders } from '@/lib/auth-providers';
 
 const email = z.string().trim().pipe(z.email('Enter a valid email address.'));
 const newPassword = z.string().min(12, 'Use at least 12 characters for your new password.')
@@ -16,6 +17,7 @@ const authInput = z.discriminatedUnion('action', [
   z.strictObject({ action: z.literal('recover'), email }),
   z.strictObject({ action: z.literal('password'), password: newPassword }),
   z.strictObject({ action: z.literal('logout') }),
+  z.strictObject({ action: z.literal('oauth'), provider: z.enum(oauthProviders) }),
 ]);
 
 export async function POST(request: Request) {
@@ -58,6 +60,17 @@ export async function POST(request: Request) {
       case 'logout':
         checked(await db.auth.signOut());
         break;
+      case 'oauth': {
+        if (!enabledOAuthProviders().includes(input.provider)) {
+          return NextResponse.json({ error: 'Sign-in with this provider is not enabled.' }, { status: 400 });
+        }
+        // Supabase stores the PKCE verifier in a cookie here; /auth/callback exchanges the code.
+        const { data } = checked(await db.auth.signInWithOAuth({
+          provider: input.provider, options: { redirectTo: redirect, skipBrowserRedirect: true },
+        }));
+        if (!data.url) throw new Error('OAuth URL unavailable');
+        return NextResponse.json({ ok: true, url: data.url });
+      }
     }
     return NextResponse.json({ ok: true, message });
   } catch (error) {

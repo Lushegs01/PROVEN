@@ -1,6 +1,6 @@
 import {
-  ArrowRight, ArrowUpRight, Bell, Check, ChevronRight, FileCheck2, Plus, Settings, Shapes, ShieldCheck,
-  Sparkles, UserRound, Waypoints, type LucideIcon,
+  ArrowUpRight, Bell, BriefcaseBusiness, Check, ChevronRight, FileCheck2, FolderKanban, GraduationCap, HeartHandshake,
+  Plus, Settings, Shapes, ShieldCheck, Sparkles, UserRound, Waypoints, type LucideIcon,
 } from 'lucide-react';
 import { workspaceLinks } from '@/components/workspace-nav';
 import d from './dashboard.module.css';
@@ -11,21 +11,22 @@ import d from './dashboard.module.css';
  * people what they will actually get. Navigation comes from the same list the real sidebar uses.
  */
 
-const pct = 86;
-const ring = 2 * Math.PI * 70;
+const pct = 75;
+const ring = 2 * Math.PI * 60;
 
 const stats: { label: string; value: number; note: string; icon: LucideIcon; tone: string; bg: string }[] = [
-  { label: 'Journey records', value: 11, note: 'Active professional records', icon: Waypoints, tone: '#0b56ae', bg: '#e8f2fe' },
-  { label: 'Evidence attached', value: 18, note: 'The substance behind your story', icon: FileCheck2, tone: '#6d4bd8', bg: '#f0ebfd' },
-  { label: 'Verified records', value: 6, note: 'Independently reviewed claims', icon: ShieldCheck, tone: '#11865a', bg: '#e3f6ec' },
-  { label: 'Skills documented', value: 14, note: 'Connect skills to your work', icon: Shapes, tone: '#c2690c', bg: '#fff0df' },
+  { label: 'Journey records', value: 11, note: 'Active professional records', icon: Waypoints, tone: '#1a6cf0', bg: '#eaf2ff' },
+  { label: 'Evidence attached', value: 18, note: 'The substance behind your story', icon: FileCheck2, tone: '#7a4be0', bg: '#f1ebfd' },
+  { label: 'Verified records', value: 6, note: 'Independently reviewed claims', icon: ShieldCheck, tone: '#17924f', bg: '#e6f6ed' },
+  { label: 'Skills documented', value: 14, note: 'Connect skills to your work', icon: Shapes, tone: '#c2650a', bg: '#fff3e4' },
 ];
 
 type BadgeKind = 'verified' | 'pending' | 'plain';
-const journey: { category: string; date: string; title: string; contribution: string; status: string; kind: BadgeKind }[] = [
-  { category: 'Academic project', date: 'Oct 2026', title: 'Solar-powered irrigation prototype', contribution: 'Designed the sensor circuit and led field testing on two smallholder farms.', status: 'Verified', kind: 'verified' },
-  { category: 'Internship', date: 'Aug 2026', title: 'Renewable energy internship', contribution: 'Modelled panel output for three client sites and presented the results.', status: 'Pending verification', kind: 'pending' },
-  { category: 'Volunteering', date: 'Mar 2026', title: 'STEM outreach volunteer', contribution: 'Ran weekly electronics clubs for secondary-school students.', status: 'Self-reported', kind: 'plain' },
+const journey: { category: string; date: string; title: string; status: string; kind: BadgeKind; icon: LucideIcon }[] = [
+  { category: 'Academic project', date: 'Oct 2026', title: 'Solar-powered irrigation prototype', status: 'Verified', kind: 'verified', icon: FolderKanban },
+  { category: 'Internship', date: 'Aug 2026', title: 'Renewable energy internship', status: 'Pending verification', kind: 'pending', icon: BriefcaseBusiness },
+  { category: 'Course', date: 'Jun 2026', title: 'Data analysis short course', status: 'Verified', kind: 'verified', icon: GraduationCap },
+  { category: 'Volunteering', date: 'Mar 2026', title: 'STEM outreach volunteer', status: 'Self-reported', kind: 'plain', icon: HeartHandshake },
 ];
 
 const checklist: [string, boolean][] = [
@@ -76,18 +77,18 @@ export function HeroDashboard() {
 
             <section className={d.hero}>
               <div>
-                <p className={d.heroEyebrow}>Your professional identity starts here</p>
+                <p className={d.eyebrow}>Your professional identity starts here</p>
                 <p className={d.heroTitle}>Good work deserves more than a line on a CV.</p>
                 <p className={d.heroText}>Bring your projects, experiences and skills together. Build a record that grows with you, one achievement at a time.</p>
                 <div className={d.heroActions}>
-                  <span className={d.heroBtn}>Build your professional profile <ArrowUpRight size={11} /></span>
-                  <span className={`${d.heroBtn} ${d.heroGhost}`}>Attach evidence to a record</span>
+                  <span className={d.button}>Build your professional profile <ArrowUpRight size={11} /></span>
+                  <span className={`${d.button} ${d.ghost}`}>Attach evidence to a record</span>
                 </div>
               </div>
               <div className={d.ring}>
-                <svg viewBox="0 0 168 168">
-                  <circle className={d.track} cx="84" cy="84" r="70" />
-                  <circle className={d.value} cx="84" cy="84" r="70" strokeDasharray={ring} strokeDashoffset={ring * (1 - pct / 100)} />
+                <svg viewBox="0 0 140 140">
+                  <circle className={d.track} cx="70" cy="70" r="60" />
+                  <circle className={d.value} cx="70" cy="70" r="60" strokeDasharray={ring} strokeDashoffset={ring * (1 - pct / 100)} />
                 </svg>
                 <span><b>{pct}%</b>Profile<br />complete</span>
               </div>
@@ -96,9 +97,8 @@ export function HeroDashboard() {
             <section className={d.stats}>
               {stats.map(({ label, value, note, icon: Icon, tone, bg }) => (
                 <div key={label} className={d.stat}>
-                  <span className={d.statIcon} style={{ color: tone, background: bg }}><Icon size={15} /></span>
+                  <span className={d.statTop}><span>{label}</span><span className={d.statIcon} style={{ color: tone, background: bg }}><Icon size={12} /></span></span>
                   <b>{value}</b>
-                  <span>{label}</span>
                   <small>{note}</small>
                 </div>
               ))}
@@ -106,20 +106,17 @@ export function HeroDashboard() {
 
             <div className={d.grid}>
               <section className={d.panel}>
-                <div className={d.panelHead}><b>Your professional journey</b><span>View journey <ArrowUpRight size={11} /></span></div>
-                <ol className={d.timeline}>
-                  {journey.map((r) => (
-                    <li key={r.title}>
-                      <i className={d.dot} />
-                      <div className={d.record}>
-                        <div className={d.recordMeta}><span>{r.category}</span><span>{r.date}</span></div>
-                        <b>{r.title}</b>
-                        <p>{r.contribution}</p>
-                        <span className={`${d.badge} ${d[r.kind]}`}>{r.kind === 'verified' && <ShieldCheck size={10} />}{r.status}</span>
-                      </div>
+                <div className={d.panelHead}><b>Your professional journey</b><span>View all <ArrowUpRight size={11} /></span></div>
+                <div className={d.segmented}><span className={d.segOn}>All</span><span>Projects</span><span>Experience</span><span>Learning</span></div>
+                <ul className={d.rows}>
+                  {journey.map(({ category, date, title, status, kind, icon: Icon }) => (
+                    <li key={title}>
+                      <span className={d.rowIcon}><Icon size={14} /></span>
+                      <span className={d.rowText}><b>{title}</b><small>{category} · {date}</small></span>
+                      <span className={`${d.badge} ${d[kind]}`}>{status}</span>
                     </li>
                   ))}
-                </ol>
+                </ul>
               </section>
 
               <section className={d.panel}>
@@ -132,7 +129,7 @@ export function HeroDashboard() {
                       <span key={label} className={done ? d.done : ''}>
                         <i className={d.check}>{done && <Check size={9} strokeWidth={3} />}</i>
                         <span>{label}</span>
-                        <ArrowRight size={11} />
+                        <ChevronRight size={11} />
                       </span>
                     ))}
                   </div>
