@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   ArrowRight, ArrowUpRight, BadgeCheck, Briefcase, ChevronDown, FileCheck2, FolderKanban, HeartHandshake,
-  KeyRound, Lock, Route, Share2, ShieldCheck, Smartphone, Sparkles, UserRound,
+  KeyRound, Lock, Route, Share2, ShieldCheck, Smartphone, UserRound,
 } from 'lucide-react';
 import { Logo } from '@/components/ui';
 import { LandingNav } from './_landing/nav';
@@ -78,7 +78,7 @@ export default function Home() {
             <span className={`${styles.blob} ${styles.blobC}`} />
             <span className={styles.heroGrid} />
           </div>
-          <p className={styles.badge}><b>Free</b>Open to students at any Nigerian institution</p>
+          <p className={styles.kicker}><span className={styles.kickerFree}>Free</span><span>for students at any Nigerian institution</span></p>
           <h1 id="landing-title" className={styles.heroTitle}>
             {['Your', 'work', 'deserves', 'to', 'be'].map((word, i) => (
               <span key={word} className={styles.word} style={{ '--w': i } as React.CSSProperties}>{word} </span>
@@ -115,7 +115,6 @@ export default function Home() {
 
         {/* ---------- Why PROVEN ---------- */}
         <section className={`${styles.container} ${styles.section}`} aria-labelledby="why-title" data-reveal>
-          <p className={styles.pill}>Why PROVEN</p>
           <div className={styles.whyHead}>
             <h2 id="why-title" className={styles.h2xl}>Everything you need to prove your <em>professional value</em></h2>
             <p className={styles.lede}>
@@ -138,7 +137,6 @@ export default function Home() {
         {/* ---------- Features ---------- */}
         <section id="features" className={`${styles.container} ${styles.section} ${styles.sectionTight}`} aria-labelledby="features-title" data-reveal>
           <header className={styles.centerHead}>
-            <p className={styles.pill}>Product features</p>
             <h2 id="features-title" className={styles.h2}>From documented claims to <em>signed credentials</em></h2>
             <p className={styles.lede}>Every part of PROVEN is designed to make your work easier to evidence, easier to trust and easier to share.</p>
           </header>
@@ -171,7 +169,6 @@ export default function Home() {
               <p>See your documented work build up term by term, from first project to final year.</p>
             </article>
           </div>
-          <p className={styles.note}>Product previews use illustrative sample data.</p>
         </section>
 
         {/* ---------- Journey ---------- */}
@@ -239,7 +236,6 @@ export default function Home() {
         {/* ---------- Opportunities ---------- */}
         <section id="opportunities" className={`${styles.container} ${styles.section}`} aria-labelledby="opportunities-title" data-reveal>
           <header className={styles.centerHead}>
-            <p className={styles.pill}>Recruitment</p>
             <h2 id="opportunities-title" className={styles.h2}>Connect verified talent with <em>real opportunities</em></h2>
             <p className={styles.lede}>Verified employers post roles. You apply with the records you choose to share, and they review evidence instead of guesswork.</p>
           </header>
@@ -257,7 +253,6 @@ export default function Home() {
         <section id="faq" className={`${styles.container} ${styles.section} ${styles.sectionTight}`} aria-labelledby="faq-title" data-reveal>
           <div className={styles.faq}>
             <div>
-              <p className={styles.pill}>FAQ</p>
               <h2 id="faq-title" className={styles.h2}>Frequently asked <em>questions</em></h2>
               <p className={styles.lede}>
                 Still curious? <Link href="/verify">Check a credential</Link> or read how we handle your data in our{' '}
@@ -279,7 +274,6 @@ export default function Home() {
         <section className={styles.ctaWrap} aria-labelledby="cta-title" data-reveal>
           <div className={styles.cta}>
             <div className={styles.ctaBackdrop} aria-hidden="true"><span className={`${styles.blob} ${styles.blobA}`} /><span className={`${styles.blob} ${styles.blobB}`} /></div>
-            <p className={styles.badge}><b><Sparkles size={12} aria-hidden="true" /></b>Free for students</p>
             <h2 id="cta-title" className={styles.ctaTitle}>Your achievements deserve a <em>permanent place.</em></h2>
             <p className={styles.heroLede}>Start building a professional identity that grows with you.</p>
             <div className={styles.heroCtas}>
