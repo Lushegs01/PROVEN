@@ -78,7 +78,7 @@ export function HeroDashboard() {
             <section className={d.hero}>
               <div>
                 <p className={d.eyebrow}>Your professional identity starts here</p>
-                <p className={d.heroTitle}>Good work deserves more than a line on a CV.</p>
+                <p className={d.heroTitle}>Good work deserves more than <em>a line on a CV.</em></p>
                 <p className={d.heroText}>Bring your projects, experiences and skills together. Build a record that grows with you, one achievement at a time.</p>
                 <div className={d.heroActions}>
                   <span className={d.button}>Build your professional profile <ArrowUpRight size={11} /></span>
@@ -87,6 +87,7 @@ export function HeroDashboard() {
               </div>
               <div className={d.ring}>
                 <svg viewBox="0 0 140 140">
+                  <defs><linearGradient id="mock-ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7fd3ff" /><stop offset=".5" stopColor="#6ea8ff" /><stop offset="1" stopColor="#b79bff" /></linearGradient></defs>
                   <circle className={d.track} cx="70" cy="70" r="60" />
                   <circle className={d.value} cx="70" cy="70" r="60" strokeDasharray={ring} strokeDashoffset={ring * (1 - pct / 100)} />
                 </svg>

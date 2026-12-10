@@ -72,10 +72,18 @@ export default function Home() {
       <main id="main">
         {/* ---------- Hero ---------- */}
         <section className={styles.hero} aria-labelledby="landing-title">
-          <div className={styles.heroBackdrop} aria-hidden="true" />
+          <div className={styles.heroBackdrop} aria-hidden="true">
+            <span className={`${styles.blob} ${styles.blobA}`} />
+            <span className={`${styles.blob} ${styles.blobB}`} />
+            <span className={`${styles.blob} ${styles.blobC}`} />
+            <span className={styles.heroGrid} />
+          </div>
           <p className={styles.badge}><b>Free</b>Open to students at any Nigerian institution</p>
           <h1 id="landing-title" className={styles.heroTitle}>
-            <span>Your work deserves</span> <span>to be verified.</span>
+            {['Your', 'work', 'deserves', 'to', 'be'].map((word, i) => (
+              <span key={word} className={styles.word} style={{ '--w': i } as React.CSSProperties}>{word} </span>
+            ))}
+            <em className={styles.word} style={{ '--w': 5 } as React.CSSProperties}>verified.</em>
           </h1>
           <p className={styles.heroLede}>
             Build a trusted professional identity from your projects, experience, skills and independently verified achievements.
@@ -85,7 +93,8 @@ export default function Home() {
             <Link className={styles.btnWhite} href="/workspace">Explore PROVEN</Link>
           </div>
           <div className={styles.heroProduct}>
-            <HeroDashboard />
+            <div className={styles.heroGlow} aria-hidden="true" />
+            <div className={styles.heroTilt}><HeroDashboard /></div>
           </div>
           <div className={styles.heroFade} aria-hidden="true" />
         </section>
@@ -93,18 +102,22 @@ export default function Home() {
         {/* ---------- Trust strip ---------- */}
         <section className={`${styles.container} ${styles.trust}`} aria-labelledby="trust-title" data-reveal>
           <h2 id="trust-title">A stronger foundation for your professional future</h2>
-          <ul className={styles.trustRow}>
-            {principles.map(({ icon: Icon, label }) => (
-              <li key={label}><Icon size={22} strokeWidth={1.8} aria-hidden="true" />{label}</li>
+          <div className={styles.marquee}>
+            {[0, 1].map((copy) => (
+              <ul key={copy} className={styles.trustRow} aria-hidden={copy === 1 || undefined}>
+                {principles.map(({ icon: Icon, label }) => (
+                  <li key={label}><Icon size={22} strokeWidth={1.8} aria-hidden="true" />{label}</li>
+                ))}
+              </ul>
             ))}
-          </ul>
+          </div>
         </section>
 
         {/* ---------- Why PROVEN ---------- */}
         <section className={`${styles.container} ${styles.section}`} aria-labelledby="why-title" data-reveal>
           <p className={styles.pill}>Why PROVEN</p>
           <div className={styles.whyHead}>
-            <h2 id="why-title" className={styles.h2xl}>Everything you need to prove your professional value</h2>
+            <h2 id="why-title" className={styles.h2xl}>Everything you need to prove your <em>professional value</em></h2>
             <p className={styles.lede}>
               From documenting your achievements to independently verifying your credentials, PROVEN gives your professional journey a trusted foundation.
             </p>
@@ -112,7 +125,7 @@ export default function Home() {
           <ul className={styles.whyGrid}>
             {reasons.map(({ icon: Icon, title, text, href }, index) => (
               <li key={title}>
-                <a href={href} className={`${styles.whyCard} ${index === 2 ? styles.whyCardOn : ''}`}>
+                <a href={href} data-glow className={`${styles.whyCard} ${index === 2 ? styles.whyCardOn : ''}`}>
                   <span className={styles.whyIcon}><Icon size={17} aria-hidden="true" /></span>
                   <h3>{title}</h3>
                   <p>{text}</p>
@@ -126,34 +139,34 @@ export default function Home() {
         <section id="features" className={`${styles.container} ${styles.section} ${styles.sectionTight}`} aria-labelledby="features-title" data-reveal>
           <header className={styles.centerHead}>
             <p className={styles.pill}>Product features</p>
-            <h2 id="features-title" className={styles.h2}>From documented claims to signed credentials</h2>
+            <h2 id="features-title" className={styles.h2}>From documented claims to <em>signed credentials</em></h2>
             <p className={styles.lede}>Every part of PROVEN is designed to make your work easier to evidence, easier to trust and easier to share.</p>
           </header>
           <div className={styles.featureGrid3}>
             <article className={styles.featureCard}>
-              <div className={styles.featureVisual}><ProfileMock /></div>
+              <div className={styles.featureVisual} data-glow><ProfileMock /></div>
               <h3>Professional identity</h3>
               <p>A profile with your headline, institution, biography and skills that grows with every record you add.</p>
             </article>
             <article className={styles.featureCard}>
-              <div className={styles.featureVisual}><EvidenceMock /></div>
+              <div className={styles.featureVisual} data-glow><EvidenceMock /></div>
               <h3>Evidence and verification</h3>
               <p>Upload integrity-checked evidence and follow each review from submission to decision.</p>
             </article>
             <article className={styles.featureCard}>
-              <div className={styles.featureVisual}><CredentialMock /></div>
+              <div className={styles.featureVisual} data-glow><CredentialMock /></div>
               <h3>Professional credentials</h3>
               <p>Signed credentials with a named issuer and a status anyone can check publicly.</p>
             </article>
           </div>
           <div className={styles.featureGrid2}>
             <article className={styles.featureCard}>
-              <div className={`${styles.featureVisual} ${styles.featureVisualWide}`}><StatusBoardMock /></div>
+              <div className={`${styles.featureVisual} ${styles.featureVisualWide}`} data-glow><StatusBoardMock /></div>
               <h3>Know where every claim stands</h3>
               <p>Self-reported, pending review or verified. Every record carries an honest status.</p>
             </article>
             <article className={styles.featureCard}>
-              <div className={`${styles.featureVisual} ${styles.featureVisualWide}`}><GrowthMock /></div>
+              <div className={`${styles.featureVisual} ${styles.featureVisualWide}`} data-glow><GrowthMock /></div>
               <h3>Watch your record grow</h3>
               <p>See your documented work build up term by term, from first project to final year.</p>
             </article>
@@ -165,7 +178,7 @@ export default function Home() {
         <section id="journey" className={`${styles.container} ${styles.section}`} aria-labelledby="journey-title" data-reveal>
           <div className={styles.split}>
             <div className={styles.splitCopy}>
-              <h2 id="journey-title" className={styles.h2}>Manage your professional journey</h2>
+              <h2 id="journey-title" className={styles.h2}>Manage your professional <em>journey</em></h2>
               <p className={styles.lede}>Document everything you’ve worked on and link the evidence behind it, so your record tells the full story.</p>
               <div className={styles.accordion}>
                 {journeyTopics.map(({ icon: Icon, title, text }, index) => (
@@ -185,7 +198,7 @@ export default function Home() {
           <div className={`${styles.split} ${styles.splitReverse}`}>
             <div className={`${styles.panel} ${styles.splitVisual}`}><IdentityMock /></div>
             <div className={styles.splitCopy}>
-              <h2 id="identity-title" className={styles.h2}>Take control of your professional identity</h2>
+              <h2 id="identity-title" className={styles.h2}>Take control of your professional <em>identity</em></h2>
               <p className={styles.lede}>One profile that brings together who you are, what you can do and what you’ve achieved, with you deciding what others see.</p>
               <ul className={styles.bullets}>
                 <li>Manage your headline, institution and biography</li>
@@ -202,7 +215,7 @@ export default function Home() {
         <section id="verification" className={`${styles.container} ${styles.section}`} aria-labelledby="verification-title" data-reveal>
           <div className={styles.split}>
             <div className={styles.splitCopy}>
-              <h2 id="verification-title" className={styles.h2}>Make your achievements independently verifiable</h2>
+              <h2 id="verification-title" className={styles.h2}>Make your achievements <em>independently verifiable</em></h2>
               <p className={styles.lede}>Verification is never automatic. An authorised verifier reviews your evidence, records their decision, and the issuer can sign a credential anyone can check.</p>
               <ul className={styles.tiers}>
                 {tiers.map(({ kind, title, text }) => (
@@ -227,7 +240,7 @@ export default function Home() {
         <section id="opportunities" className={`${styles.container} ${styles.section}`} aria-labelledby="opportunities-title" data-reveal>
           <header className={styles.centerHead}>
             <p className={styles.pill}>Recruitment</p>
-            <h2 id="opportunities-title" className={styles.h2}>Connect verified talent with real opportunities</h2>
+            <h2 id="opportunities-title" className={styles.h2}>Connect verified talent with <em>real opportunities</em></h2>
             <p className={styles.lede}>Verified employers post roles. You apply with the records you choose to share, and they review evidence instead of guesswork.</p>
           </header>
           <div className={`${styles.panel} ${styles.panelWide}`}><RecruitmentMock /></div>
@@ -245,7 +258,7 @@ export default function Home() {
           <div className={styles.faq}>
             <div>
               <p className={styles.pill}>FAQ</p>
-              <h2 id="faq-title" className={styles.h2}>Frequently asked questions</h2>
+              <h2 id="faq-title" className={styles.h2}>Frequently asked <em>questions</em></h2>
               <p className={styles.lede}>
                 Still curious? <Link href="/verify">Check a credential</Link> or read how we handle your data in our{' '}
                 <Link href="/privacy">privacy notice</Link>.
@@ -265,9 +278,9 @@ export default function Home() {
         {/* ---------- Final CTA ---------- */}
         <section className={styles.ctaWrap} aria-labelledby="cta-title" data-reveal>
           <div className={styles.cta}>
-            <div className={styles.heroBackdrop} aria-hidden="true" />
+            <div className={styles.ctaBackdrop} aria-hidden="true"><span className={`${styles.blob} ${styles.blobA}`} /><span className={`${styles.blob} ${styles.blobB}`} /></div>
             <p className={styles.badge}><b><Sparkles size={12} aria-hidden="true" /></b>Free for students</p>
-            <h2 id="cta-title" className={styles.ctaTitle}>Your achievements deserve a permanent place.</h2>
+            <h2 id="cta-title" className={styles.ctaTitle}>Your achievements deserve a <em>permanent place.</em></h2>
             <p className={styles.heroLede}>Start building a professional identity that grows with you.</p>
             <div className={styles.heroCtas}>
               <Link className={styles.btnPrimary} href="/register">Create your free identity</Link>
