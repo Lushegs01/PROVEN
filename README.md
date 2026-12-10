@@ -25,7 +25,7 @@ Open http://127.0.0.1:3000. For another port, run `npm run dev -- --port 3108` a
 5. Provision the first platform administrator through a controlled database operator process. No browser-supplied role creates authority. Use Settings & privacy to enrol or challenge a Supabase TOTP authenticator; admin RPCs require an `aal2` JWT. The adapter requires live provider validation before release.
 6. Register organisations, review their evidence and grant scoped memberships through the admin console. For issuers, explicitly authorise `ProfessionalAchievementCredential`. Never treat a subscription as verification evidence.
 
-The migrations assume Supabase's standard `anon`, `authenticated`, `service_role`, `auth` and `storage` schemas and standard PostgREST table grants. RLS is enabled on all application tables. Test the real project's grants and exposed-schema configuration before launch.
+The migrations assume Supabase's standard `anon`, `authenticated`, `service_role`, `auth` and `storage` schemas and standard PostgREST table grants; `0006_table_privileges.sql` sets those grants explicitly for projects that no longer grant them by default. RLS is enabled on all application tables. Test the real project's grants and exposed-schema configuration before launch.
 
 ## Workflows implemented
 
