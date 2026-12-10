@@ -98,7 +98,7 @@ export function ShareDemo() {
         </div>
       </div>
       <div className={styles.splitCopy}>
-        <h2 id="sharing-title" className={styles.h2}>Share your professional record securely</h2>
+        <h2 id="sharing-title" className={styles.h2}>Share your professional record <em>securely</em></h2>
         <p className={styles.lede}>Your profile is private by default. When you’re ready, share exactly what you choose, with exactly who you choose, for as long as you choose.</p>
         <ol className={styles.steps}>
           {steps.map(({ title, text }, index) => (

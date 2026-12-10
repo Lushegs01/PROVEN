@@ -1,6 +1,6 @@
 import {notFound} from 'next/navigation';
 import Link from 'next/link';
-import {ArrowLeft} from 'lucide-react';
+import {ArrowLeft,BadgeCheck,ShieldCheck} from 'lucide-react';
 import {Logo} from '@/components/ui';
 import {AuthForm,type OAuthProvider} from '@/components/auth-form';
 import {enabledOAuthProviders} from '@/lib/auth-providers';
@@ -17,7 +17,23 @@ export default async function AuthPage({params,searchParams}:{params:Promise<{au
   const callbackError=error==='confirmation'?'That confirmation or recovery link is invalid or has expired. Sign in, or request a new link.':error==='oauth'?'Sign-in with that provider didn’t complete. Please try again.':undefined;
   const providers:OAuthProvider[]=enabledOAuthProviders();
   return <main id="main" className="auth-page">
-    <div className="auth-box">
+    <aside className="auth-aside">
+      <span className="auth-orb one" aria-hidden="true"/><span className="auth-orb two" aria-hidden="true"/>
+      <p className="eyebrow" style={{color:'#b9d2ff'}}>PROVEN · PROFESSIONAL IDENTITY</p>
+      <div className="auth-stage" aria-hidden="true">
+        <div className="auth-cred">
+          <header><div><small>PROFESSIONAL ACHIEVEMENT</small><strong>Solar irrigation prototype</strong></div><BadgeCheck size={22}/></header>
+          <dl><dt>Issuer</dt><dd>Faculty of Engineering</dd><dt>Signature</dt><dd className="mono">ES256 · verified</dd><dt>Credential ID</dt><dd className="mono">7f3a…e21c</dd><dt>Status</dt><dd style={{color:'var(--success)'}}>● Valid</dd></dl>
+        </div>
+        <span className="auth-chip a"><span><ShieldCheck size={13}/></span>Independently verified</span>
+        <span className="auth-chip b"><span><BadgeCheck size={13}/></span>Signed credential</span>
+      </div>
+      <div>
+        <blockquote>Your work. Your proof. <em className="serif">Your future.</em></blockquote>
+        <p style={{marginTop:18}}>A portable professional identity built on evidence, independent verification and signed credentials. Illustrative example shown.</p>
+      </div>
+    </aside>
+    <section className="auth-main"><div className="auth-box">
       <div className="auth-top">
         <Link href={mode==='login'||mode==='register'?'/':'/login'} className="auth-back" aria-label={mode==='login'||mode==='register'?'Back to home':'Back to sign in'}><ArrowLeft size={18}/></Link>
         <Logo/>
@@ -27,6 +43,6 @@ export default async function AuthPage({params,searchParams}:{params:Promise<{au
       {callbackError&&<div className="form-error" role="alert">{callbackError}</div>}
       <AuthForm mode={mode} providers={providers}/>
       {mode==='register'&&<p className="auth-note">Your profile is private by default. You choose what to share.</p>}
-    </div>
+    </div></section>
   </main>;
 }

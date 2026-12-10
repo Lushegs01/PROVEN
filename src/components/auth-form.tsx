@@ -43,7 +43,7 @@ export function AuthForm({mode,providers=[]}:{mode:AuthMode;providers?:OAuthProv
       {mode==='register'&&<label className="auth-check"><input type="checkbox" name="terms" required/><span>I agree with the <Link href="/privacy">privacy principles</Link></span></label>}
       {error&&<p role="alert" className="form-error">{error}</p>}
       {success&&<p role="status" className="form-success">{success}</p>}
-      <button className="button" disabled={busy}>{busy&&<LoaderCircle className="spin" size={17}/>}{busy?'Please wait…':buttonLabel[mode]}</button>
+      <button className="button" disabled={busy} aria-busy={busy||undefined}>{busy&&<LoaderCircle className="spin" size={17}/>}{busy?'Please wait…':buttonLabel[mode]}</button>
     </form>
     {(mode==='login'||mode==='register')&&providers.length>0&&<>
       <p className="auth-divider">Or continue with</p>
