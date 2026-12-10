@@ -13,9 +13,14 @@ const groups:{key:string;label:string;icon:LucideIcon;categories:string[]}[]=[
 const groupOf=(category:string)=>groups.find(g=>g.categories.includes(category));
 
 export default async function Overview({searchParams}:{searchParams:Promise<{journey?:string}>}){
-  const w=await workspace();const journey=await records();
+  const w=await workspace();
+  // The overview is a summary: one failing source must not take the whole page down.
+  // records() logs the underlying database error, so it stays visible in the server logs.
+  const journey=await records().catch(()=>[] as Awaited<ReturnType<typeof records>>);
   let evidence=0,verified=0,skills=0,opportunities:{id:string;title:string;location:string;type:string;work_mode:string}[]=[];
-  if(!w.demo){const [e,v,s,o]=await Promise.all([w.db!.from('evidence').select('id',{head:true,count:'exact'}).eq('user_id',w.user!.id),w.db!.from('journey_records').select('id',{head:true,count:'exact'}).eq('user_id',w.user!.id).eq('status','Verified').is('archived_at',null),w.db!.from('profile_skills').select('skill_id',{head:true,count:'exact'}).eq('user_id',w.user!.id),w.db!.from('opportunities').select('id,title,location,type,work_mode').eq('status','published').gt('deadline',new Date().toISOString()).limit(3)]);evidence=e.count||0;verified=v.count||0;skills=s.count||0;opportunities=o.data||[]}
+  if(!w.demo){const [e,v,s,o]=await Promise.all([w.db!.from('evidence').select('id',{head:true,count:'exact'}).eq('user_id',w.user!.id),w.db!.from('journey_records').select('id',{head:true,count:'exact'}).eq('user_id',w.user!.id).eq('status','Verified').is('archived_at',null),w.db!.from('profile_skills').select('skill_id',{head:true,count:'exact'}).eq('user_id',w.user!.id),w.db!.from('opportunities').select('id,title,location,type,work_mode').eq('status','published').gt('deadline',new Date().toISOString()).limit(3)]);
+    [['evidence',e],['verified records',v],['profile skills',s],['opportunities',o]].forEach(([name,r])=>{const err=(r as {error:{code?:string;message:string}|null}).error;if(err)console.error(`[workspace] overview ${name} query failed`,{code:err.code,message:err.message})});
+    evidence=e.count||0;verified=v.count||0;skills=s.count||0;opportunities=o.data||[]}
   const pct=w.demo?0:completion(w.profile);
   const firstName=String(w.profile.full_name||'').split(' ')[0]||'there';
   const ring=2*Math.PI*60;
