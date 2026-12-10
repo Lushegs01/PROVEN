@@ -60,7 +60,6 @@ export function HeroDashboard() {
         <div className={d.main}>
           <header className={d.top}>
             <span className={d.crumb}><span className={d.crumbRoot}>My workspace <ChevronRight size={11} /></span><b>Overview</b></span>
-            <span className={d.pill}>Illustrative preview</span>
             <Bell size={15} className={d.bell} />
             <span className={d.avatar}>AO</span>
           </header>
