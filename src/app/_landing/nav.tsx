@@ -16,15 +16,6 @@ const links = [
 
 export function LandingNav() {
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setOpen(false); };
@@ -41,7 +32,7 @@ export function LandingNav() {
 
   return (
     <div className={styles.navWrap}>
-      <header className={`${styles.nav} ${scrolled || open ? styles.navScrolled : ''}`}>
+      <header className={`${styles.nav} ${open ? styles.navScrolled : ''}`}>
         <Logo />
         <nav className={styles.navLinks} aria-label="Main navigation">
           {links.map(({ href, label }) => <a key={href} href={href}>{label}</a>)}

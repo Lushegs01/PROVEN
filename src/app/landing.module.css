@@ -120,16 +120,13 @@
 
 /* ---------- Navigation ---------- */
 
+/* The nav sits at the top of the page and scrolls away with it. */
 .navWrap {
-  position: sticky;
-  top: var(--nav-top);
+  position: relative;
   z-index: 50;
   margin-top: var(--nav-top);
   padding-inline: var(--gutter);
-  transition: top 0.5s var(--ease-out), padding 0.5s var(--ease-out);
 }
-/* Once the page scrolls, the floating pill opens out into a full-width bar pinned to the top. */
-.navWrap:has(.navScrolled) { top: 0; padding-inline: 0; }
 
 .nav {
   position: relative;
@@ -145,20 +142,12 @@
   border-radius: 999px;
   box-shadow: 0 1px 2px rgb(11 37 68 / 4%), 0 10px 30px -16px rgb(27 62 112 / 25%);
   backdrop-filter: blur(20px) saturate(1.6);
-  transition: max-width 0.6s var(--ease-out), border-radius 0.6s var(--ease-out), padding 0.6s var(--ease-out), background 0.4s, box-shadow 0.4s var(--ease-out);
+  transition: background 0.4s, box-shadow 0.4s var(--ease-out);
   animation: navIn 900ms var(--ease-out) both;
 }
 
-.nav.navScrolled {
-  max-width: 100%;
-  border-radius: 0;
-  /* Keep the logo and actions on the page's content edges while the bar spans the viewport. */
-  padding-inline: max(var(--gutter), (100% - var(--container)) / 2);
-  background: rgb(255 255 255 / 80%);
-  box-shadow: 0 12px 32px -20px rgb(27 62 112 / 30%);
-}
-
-.navScrolled .mobileMenu { left: var(--gutter); right: var(--gutter); }
+/* While the mobile menu is open the bar turns solid so the menu reads as part of it. */
+.navScrolled { background: rgb(255 255 255 / 92%); }
 
 .navLinks { display: flex; gap: 4px; font-size: 14px; color: var(--ink-2); }
 .navLinks a { padding: 7px 14px; border-radius: 999px; transition: color 0.2s, background 0.2s; }
