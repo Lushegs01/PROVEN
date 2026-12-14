@@ -8,6 +8,8 @@ const appErrors:Record<string,{status:number;error:string}>={
   'Issuance not authorised':{status:403,error:'You are not authorised to issue this credential.'},
   'Record unavailable':{status:404,error:'The record was not found.'},
   'Evidence unavailable':{status:404,error:'The evidence was not found.'},
+  'Report unavailable':{status:404,error:'That analysis was not found.'},
+  'Daily analysis limit reached':{status:429,error:'You’ve reached today’s limit of 40 analyses. Try again tomorrow.'},
 };
 // PostgREST / PostgreSQL error codes. Row-level security denials and missing rows look the same to
 // the database, so both are reported without revealing whether a hidden record exists.

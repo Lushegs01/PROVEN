@@ -17,6 +17,15 @@ The configured platform issuer key signs on behalf of approved organisation work
 
 One configured public key is supported. Multi-issuer key discovery, key rotation, KMS, standard status-list publication and wallet conformance testing remain required before claiming broad VC interoperability. `ProvenOnlineStatus` is explicitly a platform-specific method. No cryptographic availability is claimed without keys.
 
+## PROVEN Fit
+
+- **SSRF:** user links are fetched only to public unicast addresses; the fetcher resolves DNS, rejects any private/loopback/link-local/CGNAT/metadata/reserved address (IPv4, IPv6 and IPv4-mapped) and connects to the address it validated. Every redirect hop is re-validated (max 5), https→http downgrades are refused, and responses are capped (2 MB transferred, 4 MB decoded, 10 s). Proxies are never used for these requests.
+- **Access rules:** robots.txt is honoured; sign-in walls, CAPTCHAs and paywalls are reported, never bypassed.
+- **Prompt injection:** posting text is untrusted data inside a random delimiter it cannot close; the model only extracts; each requirement must quote the posting verbatim or it is dropped; the model never sees the Passport and cannot set scores or verification status.
+- **Integrity:** `compatibility_analyses` and `compatibility_requirements` have owner-only SELECT (and DELETE on analyses) under RLS; clients cannot insert or update. Reports are written by `record_compatibility_analysis`, executable only by the service role, which checks the owner and any reanalysis parent. Scores are range-checked in the database.
+- **Abuse:** `begin_compatibility_analysis()` throttles 5 starts per minute and 40 per day per person; one in-flight analysis per link per server instance.
+- **Privacy:** reports are private, included in the data export and deleted with the account; nothing is shared with employers.
+
 ## Data governance before launch
 
 Complete an operator-specific Nigerian legal review, lawful-basis/consent assessment, processor agreements, transfer safeguards, retention schedule, incident plan and data-protection impact assessment where required. Do not interpret the implemented controls as certification of legal compliance.

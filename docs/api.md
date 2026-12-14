@@ -18,6 +18,9 @@ JSON request/response bodies. All write requests require a matching `Origin`, a 
 | `/api/organisation` | POST | Registration, opportunity management, shortlists, assessments, assessor assignment and privileged admin actions. |
 | `/api/credentials/issue` | POST | record_id, organisation_id, valid_until. Requires issuer scope, approved current revision, signing keys and server registration key. |
 | `/api/credentials/check?id=UUID` | GET | No-store online signature/schema/issuer/binding/validity/status check. Fails closed if integrations unavailable. |
+| `/api/compatibility/analyze` | POST | `url` (job posting link) or `reanalyse_of` (an owned analysis ID); optional `description` (≥200 chars, manual fallback), `title`, `organisation`. Strict schema: scores, statuses or owner fields are rejected. Streams `application/x-ndjson` events: `stage`, `retrieval_failed` (reason, message; offer manual entry), `error` (code, message) or `complete` (id, status). Rate limited (5/min, 40/day), one in-flight analysis per link. `503` when the report store or AI extraction is unconfigured. |
+| `/api/compatibility/history` | GET | Owner's saved analyses with `outdated` flag. |
+| `/api/compatibility/:id` | GET / DELETE | Owner's saved report and staleness reasons; delete removes the report and its requirement rows. `404` for any report the caller does not own. |
 | `/api/export` | GET | Owner's JSON professional passport download. |
 | `/p/:slug` | GET | Opt-in public introduction and public active records only. |
 | `/share/:token` | GET | Hashed bearer token; selected records, expiry and revocation checked on every server render. |

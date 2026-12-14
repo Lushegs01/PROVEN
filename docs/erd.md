@@ -46,6 +46,11 @@ erDiagram
   PROFILES ||--o{ REPORTS : submits
   ORGANISATIONS ||--o| ORGANISATION_SUBSCRIPTIONS : configures
   ORGANISATIONS ||--o{ SAVED_SEARCHES : scopes
+  PROFILES ||--o{ COMPATIBILITY_ANALYSES : owns
+  COMPATIBILITY_ANALYSES ||--o{ COMPATIBILITY_REQUIREMENTS : explains
+  COMPATIBILITY_ANALYSES |o--o{ COMPATIBILITY_ANALYSES : reanalysed_as
 ```
 
 Audit events are append-only, hash-chained snapshots of sensitive table changes. Background jobs are a separate idempotent outbox, not a notification delivery claim. Foreign keys deliberately retain education, decision and issuance history. Deletion requests are reviewed rather than executing a broad cascade from a client.
+
+Compatibility analyses (PROVEN Fit) are private, owner-deletable reports. They hold the extracted posting, the requirement set, a Passport snapshot/fingerprint and the scoring policy version so a historical report stays reproducible; deleting a profile cascades to them.

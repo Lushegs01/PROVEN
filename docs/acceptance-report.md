@@ -75,3 +75,18 @@ These are engineering gaps, not features silently excluded from the requested in
 4. Configure scanner/email/signing adapters and repeat failure/retry, cryptographic lifecycle and privacy tests through actual HTTP/Storage paths.
 5. Complete legal, accessibility, security, load and recovery reviews; record every full acceptance outcome.
 6. Deploy private staging first. Authorise production release only after all critical journeys pass. No platform has been published from this workspace.
+
+## PROVEN Fit (December 2026)
+
+Validated in an isolated container:
+
+| Check | Result |
+|---|---|
+| `npm test` (Vitest) | 13 files, 117 tests passed. Fit suites: URL validation 6, fetcher/SSRF 11, retrieval/extraction/robots/adapters 14, scoring/matching/normalisation 23, AI adapter and prompt injection 7, pipeline 8; workspace nav 4. |
+| `npm run typecheck` | Passed. |
+| `npm run build` | Passed (Next.js 16.4.6); `/workspace/fit`, `/workspace/fit/[id]` and three `/api/compatibility/*` routes built. |
+| SQL (`bootstrap` + migrations 0001–0009 + seed on PostgreSQL 16) | `acceptance.sql` 24, `extended.sql` 8 and `compatibility.sql` 16 assertions passed: owner-only read, cross-user read/delete denied, client insert/update/RPC denied, score range enforced, reanalysis parent ownership, burst throttle, cascade delete, anon denied. |
+| Playwright, desktop and mobile Chromium, unconfigured server | 43 passed, 1 skipped (phone-only tab bar test on desktop). Fit: sidebar and mobile-drawer navigation, honest unconfigured failure, cross-origin/forged-score/unauthenticated API rejection, real-stage progress with retrieval-failure fallback to a pasted description, completion redirect. |
+| Report page rendering | Checked visually on desktop and mobile against a stand-in Supabase endpoint serving a report produced by the real scoring engine (no console errors, no horizontal overflow). Not a live Supabase test. |
+
+Not yet validated: a live Supabase project (session, RLS through PostgREST, service-role report saving), the Anthropic API with a real key, retrieval of real job sites from a network that allows direct outbound connections (this container only allows traffic through a proxy, which the fetcher deliberately does not use), and any rendering service. Retrieval is covered by local fixture servers through the real network code.

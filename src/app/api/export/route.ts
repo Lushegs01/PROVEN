@@ -23,6 +23,8 @@ const ownedBy:Record<string,{column:string;select?:string}>={
   sharing_permissions:{column:'user_id'},
   notifications:{column:'user_id'},
   data_requests:{column:'user_id'},
+  // PROVEN Fit reports. Their requirement rows are linked below.
+  compatibility_analyses:{column:'user_id'},
 };
 
 // Rows linked to the person through one of their own records, requests, credentials, submissions or applications.
@@ -34,6 +36,7 @@ const linked:{table:string;column:string;parent:string}[]=[
   {table:'assessment_results',column:'submission_id',parent:'assessment_submissions'},
   {table:'application_history',column:'application_id',parent:'applications'},
   {table:'interviews',column:'application_id',parent:'applications'},
+  {table:'compatibility_requirements',column:'analysis_id',parent:'compatibility_analyses'},
 ];
 
 async function rowsFor(db:SupabaseClient,table:string,column:string,ids:string[]){
