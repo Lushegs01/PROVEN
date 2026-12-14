@@ -12,15 +12,23 @@ import type {RawRequirement} from './normalize';
  * posting's requirements; it never sees, scores or changes the Passport. Output is constrained to a JSON
  * schema by the provider and then validated again here.
  *
- * Configuration (server only): PROVEN_AI_API_KEY (required), PROVEN_AI_MODEL (default claude-opus-5-5),
- * PROVEN_AI_BASE_URL (optional, for an Anthropic-compatible gateway), PROVEN_AI_FALLBACKS ("off" to
- * disable server-side refusal fallbacks, e.g. through a gateway that does not support them).
+ * Configuration (server only):
+ *   PROVEN_AI_PROVIDER  "anthropic" (default) or "gemini".
+ *   PROVEN_AI_API_KEY   the provider's API key (required).
+ *   PROVEN_AI_MODEL     default claude-opus-5-5 (Anthropic) or gemini-3.6-flash (Gemini).
+ *   PROVEN_AI_BASE_URL  optional: an Anthropic-compatible gateway, or another Gemini API host.
+ *   PROVEN_AI_FALLBACKS "off" disables Anthropic server-side refusal fallbacks (e.g. through a gateway).
  */
 export class AiUnavailableError extends Error{constructor(public reason:'unconfigured'|'provider'|'timeout'|'refused'|'invalid_output'|'not_a_job',message:string){super(message);this.name='AiUnavailableError'}}
 
+export type AiProvider='anthropic'|'gemini';
 export const DEFAULT_MODEL='claude-opus-5-5';
+export const DEFAULT_GEMINI_MODEL='gemini-3.6-flash';
+export const aiProvider=():AiProvider=>process.env.PROVEN_AI_PROVIDER?.trim().toLowerCase()==='gemini'?'gemini':'anthropic';
 export const aiConfigured=()=>Boolean(process.env.PROVEN_AI_API_KEY);
-export const aiModel=()=>process.env.PROVEN_AI_MODEL||DEFAULT_MODEL;
+export const aiModel=()=>process.env.PROVEN_AI_MODEL||(aiProvider()==='gemini'?DEFAULT_GEMINI_MODEL:DEFAULT_MODEL);
+/** Who receives the posting text, for the disclosure shown to people before they analyse. */
+export const aiProviderLabel=()=>aiProvider()==='gemini'?'Google (Gemini API)':'Anthropic (Claude API)';
 
 const nullableText=z.string().nullable();
 // Schema sent to the provider. Kept to plain types; bounds are enforced by `strictOutput` afterwards.
@@ -89,6 +97,49 @@ const anthropicComplete:Complete=async({system,user})=>{
   }
 };
 
+/**
+ * Gemini adapter, calling the Gemini API's generateContent endpoint directly. The response is constrained
+ * with a JSON Schema derived from `extractionSchema` and is still re-validated by `parseJobDescription`.
+ */
+const GEMINI_BASE='https://generativelanguage.googleapis.com/v1beta';
+const geminiSchema=(()=>{let cached:Record<string,unknown>|undefined;return ()=>{if(!cached){const {$schema:_drop,...rest}=z.toJSONSchema(extractionSchema) as Record<string,unknown>;cached=rest}return cached}})();
+const geminiResponse=z.object({
+  candidates:z.array(z.object({content:z.object({parts:z.array(z.object({text:z.string().optional(),thought:z.boolean().optional()}).loose()).optional()}).loose().optional(),finishReason:z.string().optional()}).loose()).optional(),
+  promptFeedback:z.object({blockReason:z.string().optional()}).loose().optional(),
+}).loose();
+const REFUSAL_REASONS=new Set(['SAFETY','RECITATION','BLOCKLIST','PROHIBITED_CONTENT','SPII','LANGUAGE','IMAGE_SAFETY']);
+
+export const geminiComplete:Complete=async({system,user})=>{
+  if(!aiConfigured())throw new AiUnavailableError('unconfigured','Requirement analysis is not configured on this PROVEN deployment.');
+  const base=(process.env.PROVEN_AI_BASE_URL||GEMINI_BASE).replace(/\/+$/,'');
+  const url=`${base}/models/${encodeURIComponent(aiModel())}:generateContent`;
+  let res:Response;
+  try{
+    res=await fetch(url,{method:'POST',signal:AbortSignal.timeout(90000),headers:{'content-type':'application/json','x-goog-api-key':process.env.PROVEN_AI_API_KEY!},body:JSON.stringify({
+      systemInstruction:{parts:[{text:system}]},
+      contents:[{role:'user',parts:[{text:user}]}],
+      generationConfig:{responseMimeType:'application/json',responseJsonSchema:geminiSchema(),temperature:0,maxOutputTokens:16000},
+    })});
+  }catch(e){
+    if(e instanceof Error&&(e.name==='TimeoutError'||e.name==='AbortError'))throw new AiUnavailableError('timeout','The analysis service took too long to respond.');
+    throw new AiUnavailableError('provider','The analysis service is unavailable right now.');
+  }
+  if(res.status===401||res.status===403)throw new AiUnavailableError('unconfigured','The analysis service rejected PROVEN’s credentials.');
+  if(res.status===429)throw new AiUnavailableError('provider','The analysis service’s usage limit has been reached for now.');
+  if(!res.ok)throw new AiUnavailableError('provider','The analysis service is unavailable right now.');
+  let body:z.infer<typeof geminiResponse>;
+  try{body=geminiResponse.parse(await res.json())}catch{throw new AiUnavailableError('invalid_output','The analysis service returned an unreadable result.')}
+  if(body.promptFeedback?.blockReason)throw new AiUnavailableError('refused','The analysis service declined to process this posting.');
+  const candidate=body.candidates?.[0];
+  if(candidate?.finishReason&&REFUSAL_REASONS.has(candidate.finishReason))throw new AiUnavailableError('refused','The analysis service declined to process this posting.');
+  if(candidate?.finishReason==='MAX_TOKENS')throw new AiUnavailableError('invalid_output','The analysis service returned an incomplete result.');
+  const text=(candidate?.content?.parts??[]).filter(p=>!p.thought&&typeof p.text==='string').map(p=>p.text).join('');
+  if(!text)throw new AiUnavailableError('invalid_output','The analysis service returned an empty result.');
+  try{return JSON.parse(text) as ExtractionOutput}catch{throw new AiUnavailableError('invalid_output','The analysis service returned an unreadable result.')}
+};
+
+const providerComplete:Complete=args=>aiProvider()==='gemini'?geminiComplete(args):anthropicComplete(args);
+
 export function buildUserMessage(job:ExtractedJob,nonce=randomBytes(6).toString('hex')){
   const tag=`job_posting_${nonce}`;
   // Remove anything that could close our delimiter early.
@@ -98,7 +149,7 @@ export function buildUserMessage(job:ExtractedJob,nonce=randomBytes(6).toString(
   return `Extract the requirements from the job posting below.\n\n<${tag}>\n${meta?`${meta}\n\n`:''}${safe(job.description)}${structured?`\n\n${structured}`:''}\n</${tag}>`;
 }
 
-export async function parseJobDescription(job:ExtractedJob,complete:Complete=anthropicComplete):Promise<{identity:JobIdentity;raw:RawRequirement[];model:string}>{
+export async function parseJobDescription(job:ExtractedJob,complete:Complete=providerComplete):Promise<{identity:JobIdentity;raw:RawRequirement[];model:string}>{
   const output=await complete({system:SYSTEM_PROMPT,user:buildUserMessage(job)});
   const checked=strictOutput.safeParse(output);
   if(!checked.success)throw new AiUnavailableError('invalid_output','The analysis service returned a result in an unexpected format.');

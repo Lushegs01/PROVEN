@@ -90,3 +90,7 @@ Validated in an isolated container:
 | Report page rendering | Checked visually on desktop and mobile against a stand-in Supabase endpoint serving a report produced by the real scoring engine (no console errors, no horizontal overflow). Not a live Supabase test. |
 
 Not yet validated: a live Supabase project (session, RLS through PostgREST, service-role report saving), the Anthropic API with a real key, retrieval of real job sites from a network that allows direct outbound connections (this container only allows traffic through a proxy, which the fetcher deliberately does not use), and any rendering service. Retrieval is covered by local fixture servers through the real network code.
+
+### Gemini provider (December 2026)
+
+`PROVEN_AI_PROVIDER=gemini` adds a Gemini API adapter. 16 unit tests run the real adapter against a local stand-in for the Gemini API: request shape (key in `x-goog-api-key`, system instruction, JSON Schema output), thought parts ignored, and honest failures for 401/403/429/5xx, blocked prompts, safety stops, truncated output, non-JSON and schema-invalid output, and an unreachable host. Not validated against the live Gemini API (no key in this environment); the request format follows Google's published `generateContent` reference.
