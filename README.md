@@ -38,6 +38,7 @@ The migrations assume Supabase's standard `anon`, `authenticated`, `service_role
 - Shared skill taxonomy, profile and journey skill relationships, versioned assessment creation, submissions, scoped assessor assignment, evaluation and disputes.
 - Verified-employer opportunity publishing, keyword/work-mode search, applications with selected-record consent, duplicate prevention, recruitment transitions, shortlists and interview invitations.
 - Expiring, hashed-token sharing and immediate subsequent link revocation; in-app notifications, email preferences, export and data-rights request submission.
+- PROVEN Fit: paste a job posting link and get a deterministic, explainable 0–100 compatibility score against your own Passport, a separate Verified Evidence Coverage figure, eligibility conditions, requirement-by-requirement evidence, recommendations, saved private history, outdated detection, reanalysis and deletion.
 - Append-only decision history, hash-chained audit events, central error handling, server origin checks, database rate limits and retryable background job outbox.
 
 These are code and database capabilities, not a claim that configured external end-to-end workflows have passed. See `docs/acceptance-report.md` for exact validation and gaps.
@@ -53,6 +54,8 @@ These are code and database capabilities, not a claim that configured external e
 **Credentials:** configure `CREDENTIAL_PRIVATE_KEY` (PKCS8 P-256 PEM), `CREDENTIAL_PUBLIC_KEY` (SPKI PEM), `CREDENTIAL_ISSUER_URL` (HTTPS URI) and the server service-role key. Keep signing keys in your secret manager; a managed KMS and key-rotation adapter are required before production. The app signs actual compact ES256 JWS; it does not fake verification. Public checker trusts one configured issuer key. The online credential status method is platform-specific. VC 2.0 wallet interoperability and JOSE conformance require further tests; do not advertise certified conformance.
 
 **Social sign-in:** enable Google and/or Apple in Supabase Auth (provider credentials, and `<origin>/auth/callback` as an allowed redirect), then set `AUTH_OAUTH_PROVIDERS=google,apple` (or just one). The sign-in and sign-up pages show a button only for providers listed there, and `/api/auth` refuses any other.
+
+**PROVEN Fit:** requires `SUPABASE_SERVICE_ROLE_KEY` (reports are written only by the server so scores cannot be forged) and `PROVEN_AI_API_KEY` for requirement extraction (Anthropic API; `PROVEN_AI_MODEL` defaults to `claude-opus-5-5`). The model only structures the posting's requirements; it never sees Passport data and never sets the score, which comes from the versioned policy in `src/lib/fit/policy.ts`. Reanalysis reuses the stored requirements and needs no AI call. Job pages are fetched by a hardened server-side fetcher (public addresses only, DNS pinned per connection, every redirect re-validated, size/time/content-type limits, robots.txt honoured as `PROVENFitBot`), with public Greenhouse, Lever and Ashby posting APIs used where they apply. Sites that need sign-in, block automated access or only render with JavaScript fall back to pasting the description; set `PROVEN_RENDER_URL`/`PROVEN_RENDER_API_KEY` to add a rendering service for JavaScript-only pages. See `docs/architecture.md#proven-fit`.
 
 **Monitoring:** structured error/job event logs are implemented. `ERROR_MONITORING_DSN` reserves an integration setting; no monitoring provider has been connected.
 
@@ -81,7 +84,7 @@ npm run test:e2e
 
 The test wrapper places Vitest's cache inside `.local/temp`, avoiding restricted Windows temporary-path rename errors. Playwright uses installed Chrome and tests desktop/mobile viewports. The default target is port 3108; override with `PLAYWRIGHT_BASE_URL`.
 
-SQL tests use a new, disposable PostgreSQL database. Never run the bootstrap against an existing application database. With `psql` pointing at that isolated database, apply `tests/database/bootstrap.sql`, all migrations, `supabase/seed.sql`, `tests/database/acceptance.sql` and `tests/database/extended.sql`. The acceptance scripts roll back their fixtures. They exercise real PostgreSQL RLS and transactions while substituting small Auth/Storage schema shims; they do not test Supabase services.
+SQL tests use a new, disposable PostgreSQL database. Never run the bootstrap against an existing application database. With `psql` pointing at that isolated database, apply `tests/database/bootstrap.sql`, all migrations, `supabase/seed.sql`, `tests/database/acceptance.sql`, `tests/database/extended.sql` and `tests/database/compatibility.sql`. The acceptance scripts roll back their fixtures. They exercise real PostgreSQL RLS and transactions while substituting small Auth/Storage schema shims; they do not test Supabase services.
 
 ## Deploy
 

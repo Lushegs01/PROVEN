@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import {ViewTransition} from 'react';
-import {ArrowUpRight,ArrowRight,Plus,Waypoints,FileCheck2,ShieldCheck,Shapes,Check,Sparkles,BriefcaseBusiness,LockKeyhole,UserRound,FolderKanban,GraduationCap,ChevronRight,type LucideIcon} from 'lucide-react';
+import {ArrowUpRight,ArrowRight,Plus,Waypoints,FileCheck2,ShieldCheck,Shapes,Check,Sparkles,BriefcaseBusiness,LockKeyhole,UserRound,FolderKanban,GraduationCap,ChevronRight,Target,type LucideIcon} from 'lucide-react';
 import {workspace,records} from '@/lib/workspace';
 import {completion} from '@/lib/domain';
 import {Badge,DateLabel,Empty} from '@/components/ui';
@@ -130,6 +130,16 @@ export default async function Overview({searchParams}:{searchParams:Promise<{jou
             </div>
             <Link className="button secondary small dash-full" href="/workspace/profile">Complete your profile <ArrowRight size={14}/></Link>
             <div className="tip"><strong><Sparkles size={14}/>A stronger story starts with specifics.</strong>Tell people what you personally contributed, then connect the evidence that shows it.</div>
+          </div>
+        </section>
+
+        <section className="panel dash-trust">
+          <div className="panel-body">
+            <span className="dash-trust-icon"><Target size={19}/></span>
+            <p className="eyebrow">PROVEN FIT</p>
+            <h3>Know where you stand before you apply.</h3>
+            <p>Paste a job posting link and see how your Passport aligns with it, requirement by requirement.</p>
+            <Link className="text-link" href="/workspace/fit">Check a job posting <ArrowUpRight size={14}/></Link>
           </div>
         </section>
 

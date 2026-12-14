@@ -27,3 +27,24 @@ Foundation → identity/journey → evidence/verification/credentials → assess
 - Supabase SSR/client session guidance: https://supabase.com/docs/guides/auth/server-side/creating-a-client
 - W3C VC Data Model 2.0 and securing-mechanism separation: https://www.w3.org/TR/vc-data-model-2.0/
 - Installed Next.js 16.4.6 documentation under `node_modules/next/dist/docs`, including Proxy and authentication guidance.
+
+## PROVEN Fit
+
+Job compatibility analysis lives in `src/lib/fit/` behind small, separately tested modules:
+
+| Module | Responsibility |
+|---|---|
+| `url.ts` (JobUrlValidator) | Syntax, http/https only, no credentials, ports 80/443, no internal host names or private/reserved IP literals; URL normalisation for history. |
+| `fetcher.ts` (JobPostingFetcher) | Resolves DNS itself and pins the socket to the validated addresses (no DNS rebinding), re-validates each redirect, refuses https→http, enforces timeout, compressed and decompressed byte limits and HTML/JSON content types. Never uses a proxy. |
+| `robots.ts` | RFC 9309 robots.txt for `PROVENFitBot`, cached 1 h. |
+| `adapters.ts` | Public Greenhouse, Lever and Ashby posting APIs; optional rendering service (2 concurrent, 20 s). |
+| `extract.ts` (JobContentExtractor) | Layer 1 schema.org `JobPosting` JSON-LD; layer 2 main-content HTML extraction that drops navigation, cookie banners, footers and scripts; detects login walls, bot blocks and JavaScript-only shells. |
+| `retrieve.ts` | Orchestrates the layers with a 15-minute cache; returns a typed failure reason (never an empty page) so the UI can offer manual entry. |
+| `ai.ts` (JobDescriptionParser) | Anthropic structured output validated with Zod. The posting is wrapped in a random delimiter and treated as data. Only posting text is sent. |
+| `normalize.ts` (RequirementNormalizer) | Drops requirements whose quote is not found verbatim in the posting, canonicalises terms, merges duplicates at their highest priority, forces eligibility kinds out of the score. |
+| `passport.ts` | Reads the person's Passport with their own session (RLS): non-archived records at their current revision, evidence metadata, approvals, credentials, affiliations, assessment results (disputed results excluded) and profile skills; classifies each as verified, evidence attached, self-reported, partial or expired/invalid. |
+| `matcher.ts` (RequirementEvidenceMatcher) | Per requirement: fully (1), partially (½), not evidenced (0) or unassessable; AND/OR terms, years from merged date ranges, education level and completion, assessment score bands; eligibility evaluated separately. |
+| `scoring.ts` + `policy.ts` (CompatibilityScoringEngine) | Versioned policy `fit-2026.12-v1`. Category weights 35/20/15/10/15/5 redistributed over categories the posting uses; priority multipliers 1.5/1/0.5; `score = round(100·Σwf/Σw)`; no score with fewer than 3 assessable requirements. Verified Evidence Coverage = verified-supported weight ÷ matched weight. |
+| `report.ts`, `pipeline.ts` | Builds strengths, recommendations and eligibility notices; saves through `record_compatibility_analysis` (service role, one transaction); reanalysis rescoring of stored requirements. |
+
+Progress is streamed as each stage actually begins; nothing is simulated. Reports store the requirement set, a Passport snapshot and fingerprint, so history is never rescored silently and is marked outdated when the Passport or policy changes.

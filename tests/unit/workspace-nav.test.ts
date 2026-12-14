@@ -3,5 +3,6 @@ import {workspacePageTitle} from '../../src/components/workspace-nav';
 describe('workspace breadcrumb title',()=>{
   it('names sidebar pages and their sub-pages',()=>{expect(workspacePageTitle('/workspace')).toBe('Overview');expect(workspacePageTitle('/workspace/journey/new')).toBe('My journey')});
   it('names pages that are not in the main sidebar list',()=>{expect(workspacePageTitle('/workspace/settings')).toBe('Settings & privacy');expect(workspacePageTitle('/workspace/notifications')).toBe('Notifications');expect(workspacePageTitle('/workspace/console')).toBe('Verification & issuance');expect(workspacePageTitle('/workspace/candidate/abc')).toBe('Candidate')});
+  it('names PROVEN Fit and its reports',()=>{expect(workspacePageTitle('/workspace/fit')).toBe('PROVEN Fit');expect(workspacePageTitle('/workspace/fit/abc')).toBe('PROVEN Fit')});
   it('does not match a page whose name only starts the same way',()=>expect(workspacePageTitle('/workspace/skillset')).toBe('Workspace'));
 });
