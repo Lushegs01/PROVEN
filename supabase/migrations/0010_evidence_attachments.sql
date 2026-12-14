@@ -275,7 +275,8 @@ begin
   perform throttle('evidence_upload',60);
   select * into r from journey_records where id=rid and user_id=auth.uid() for update;
   if r.id is null or r.archived_at is not null then raise exception 'Record unavailable'; end if;
-  if link_url !~ '^https://' or length(link_url)>2000 or length(trim(coalesce(link_label,''))) not between 3 and 180 or length(coalesce(about,''))>1000 then raise exception 'Invalid evidence'; end if;
+  -- HTTPS only, and no user:password@ part, which could disguise the real destination.
+  if link_url !~ '^https://' or split_part(substr(link_url,9),'/',1) ~ '@' or length(link_url)>2000 or length(trim(coalesce(link_label,''))) not between 3 and 180 or length(coalesce(about,''))>1000 then raise exception 'Invalid evidence'; end if;
   if exists(select 1 from evidence where record_id=rid and kind='url' and external_url=link_url and withdrawn_at is null) then raise exception 'Duplicate evidence'; end if;
   select * into s from evidence_settings;
   if (select count(*) from evidence where record_id=rid and withdrawn_at is null)>=s.max_items_per_record then raise exception 'Evidence limit reached for this record'; end if;
@@ -467,6 +468,8 @@ begin
     update evidence set upload_status='uploaded',finalized_at=now() where id=e.id;
     insert into background_jobs(kind,deduplication_key,payload) values('scan','scan:'||e.id,jsonb_build_object('evidence_id',e.id)) on conflict do nothing;
     update journey_records set status='Evidence submitted' where id=e.record_id and status='Self-reported';
+    -- Same as a normal finalisation: new evidence on a decided claim needs reassessment.
+    perform evidence_set_changed(e.record_id);
     finished=finished+1;
   end loop;
   for e in select * from evidence where upload_status='pending' and created_at<now()-make_interval(hours=>s.stale_upload_hours) for update skip locked loop

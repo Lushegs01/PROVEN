@@ -73,6 +73,8 @@ select ev_assert((select count(*)=0 from evidence_access_log),'owner access is n
 select add_evidence_link('e3000000-0000-4000-8000-000000000001','Project repository','https://example.com/repo','The code I wrote','project_artifact') as link_id \gset
 select ev_rejects($$select add_evidence_link('e3000000-0000-4000-8000-000000000001','Again','https://example.com/repo')$$,'Duplicate evidence','the same link cannot be attached twice');
 select ev_rejects($$select add_evidence_link('e3000000-0000-4000-8000-000000000001','Insecure','http://example.com')$$,'Invalid evidence','links must use HTTPS');
+select ev_rejects($$select add_evidence_link('e3000000-0000-4000-8000-000000000001','Disguised','https://trusted.example@attacker.example/x')$$,'Invalid evidence','links cannot embed a user name that disguises their destination');
+select ev_rejects($$select add_evidence_link('e3000000-0000-4000-8000-000000000001','Disguised','https://user:pass@example.com/')$$,'Invalid evidence','links cannot embed credentials');
 select update_evidence_details(:'pdf_id','Official completion letter','certificate');
 select ev_assert((select description='Official completion letter' and category='certificate' from evidence where id=:'pdf_id'),'owner can describe and categorise evidence');
 
@@ -190,10 +192,13 @@ insert into evidence(id,record_id,user_id,kind,label,storage_path,mime_type,size
 insert into evidence(id,record_id,user_id,kind,label,storage_path,mime_type,size_bytes,sha256,upload_status,finalized_at) values
   ('e4000000-0000-4000-8000-000000000003','e3000000-0000-4000-8000-000000000002','e1000000-0000-4000-8000-00000000000a','file','lost.mp3','e1000000-0000-4000-8000-00000000000a/r/e4000000-0000-4000-8000-000000000003','audio/mpeg',300,repeat('c',64),'uploaded',now()-interval '1 hour');
 insert into storage.objects(bucket_id,name,metadata) values('evidence','e1000000-0000-4000-8000-00000000000a/r/e4000000-0000-4000-8000-000000000001','{"size":300}');
+-- The claim was already decided, so the recovered upload must flag it for reassessment.
+insert into verification_requests(record_id,requester_id,organisation_id,assigned_to,record_revision,status,evidence_ids) values('e3000000-0000-4000-8000-000000000002','e1000000-0000-4000-8000-00000000000a','e2000000-0000-4000-8000-000000000001','e1000000-0000-4000-8000-00000000000c',1,'approved','{}');
 set local role service_role;
 select ev_assert((select sweep_evidence_uploads()=jsonb_build_object('finished',1,'expired',1,'missing',1)),'the sweep reconciles storage and database');
 reset role;
 select ev_assert((select upload_status='uploaded' from evidence where id='e4000000-0000-4000-8000-000000000001') and exists(select 1 from background_jobs where deduplication_key='scan:e4000000-0000-4000-8000-000000000001'),'an upload whose finalisation was lost is finished and scanned');
+select ev_assert((select reassessment_required from journey_records where id='e3000000-0000-4000-8000-000000000002'),'a recovered upload on a decided claim flags it for reassessment');
 select ev_assert((select upload_status='abandoned' and withdrawn_at is not null from evidence where id='e4000000-0000-4000-8000-000000000002'),'an upload that never arrived expires');
 select ev_assert((select upload_status='failed' and scan_detail='storage_missing' from evidence where id='e4000000-0000-4000-8000-000000000003'),'a missing stored file is flagged, not treated as present');
 set local role service_role;
