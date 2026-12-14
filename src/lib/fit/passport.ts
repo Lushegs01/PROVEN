@@ -56,7 +56,7 @@ export async function loadPassportRows(db:SupabaseClient,userId:string):Promise<
     db.from('profiles').select('headline,bio,academic_status').eq('id',userId).maybeSingle(),
     db.from('profile_skills').select('skill_id,skills(name)').eq('user_id',userId),
     db.from('journey_records').select('id,title,category,description,contribution,organisation_name,start_date,end_date,status,revision,archived_at').eq('user_id',userId).is('archived_at',null).order('start_date',{ascending:false}).limit(300),
-    db.from('evidence').select('record_id,kind,upload_status,scan_status').eq('user_id',userId).limit(2000),
+    db.from('evidence').select('record_id,kind,upload_status,scan_status').eq('user_id',userId).is('withdrawn_at',null).limit(2000),
     db.from('verification_requests').select('record_id,record_revision,status').eq('requester_id',userId).eq('status','approved').limit(1000),
     db.from('credentials').select('id,record_id,status,valid_until,credential_type').eq('subject_id',userId).limit(500),
     db.from('affiliations').select('id,institution_name,programme,start_date,end_date,status').eq('user_id',userId).limit(50),

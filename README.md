@@ -32,7 +32,7 @@ The migrations assume Supabase's standard `anon`, `authenticated`, `service_role
 - Email/password registration, sign-in, sign-out, contact confirmation callback, recovery and password update adapters.
 - Private profiles, opt-in publication/discovery, historical provisional education, JSON professional passport export.
 - Journey creation/edit/archive, revision history, connected external evidence and private file upload completion.
-- File metadata, client SHA-256, server worker integrity and MIME-signature checks, scan quarantine, storage quotas and signed downloads.
+- Supporting evidence on every claim: several files (images, video, audio, PDF) and links per claim with descriptions and categories, upload progress, retry and cancel, camera capture on phones, three-stage content checks, SHA-256 integrity, malware scan and quarantine, configurable limits and quotas, private signed previews and downloads, withdrawal with history, per-item reviewer assessments, evidence snapshots on verification requests and reassessment when evidence changes.
 - Assigned independent verification with organisation scope, method, rationale, revision and immutable decisions.
 - ES256 signed credential adapter, independent signature/issuer/subject/validity/status checks, suspension/revocation history.
 - Shared skill taxonomy, profile and journey skill relationships, versioned assessment creation, submissions, scoped assessor assignment, evaluation and disputes.
@@ -84,7 +84,7 @@ npm run test:e2e
 
 The test wrapper places Vitest's cache inside `.local/temp`, avoiding restricted Windows temporary-path rename errors. Playwright uses installed Chrome and tests desktop/mobile viewports. The default target is port 3108; override with `PLAYWRIGHT_BASE_URL`.
 
-SQL tests use a new, disposable PostgreSQL database. Never run the bootstrap against an existing application database. With `psql` pointing at that isolated database, apply `tests/database/bootstrap.sql`, all migrations, `supabase/seed.sql`, `tests/database/acceptance.sql`, `tests/database/extended.sql` and `tests/database/compatibility.sql`. The acceptance scripts roll back their fixtures. They exercise real PostgreSQL RLS and transactions while substituting small Auth/Storage schema shims; they do not test Supabase services.
+SQL tests use a new, disposable PostgreSQL database. Never run the bootstrap against an existing application database. With `psql` pointing at that isolated database, apply `tests/database/bootstrap.sql`, all migrations, `supabase/seed.sql`, `tests/database/acceptance.sql`, `tests/database/extended.sql`, `tests/database/evidence.sql` and `tests/database/compatibility.sql`. The acceptance scripts roll back their fixtures. They exercise real PostgreSQL RLS and transactions while substituting small Auth/Storage schema shims; they do not test Supabase services.
 
 ## Deploy
 

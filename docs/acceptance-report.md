@@ -94,3 +94,17 @@ Not yet validated: a live Supabase project (session, RLS through PostgREST, serv
 ### Gemini provider (December 2026)
 
 `PROVEN_AI_PROVIDER=gemini` adds a Gemini API adapter. 16 unit tests run the real adapter against a local stand-in for the Gemini API: request shape (key in `x-goog-api-key`, system instruction, JSON Schema output), thought parts ignored, and honest failures for 401/403/429/5xx, blocked prompts, safety stops, truncated output, non-JSON and schema-invalid output, and an unreachable host. Not validated against the live Gemini API (no key in this environment); the request format follows Google's published `generateContent` reference.
+
+## Evidence attachments (December 2026)
+
+Root causes found in the audit: the claim form had no evidence step (one PDF or image at a time, only on the saved record page); the database and bucket capped files at 10 MB and four types; there were no descriptions, categories, withdrawal, video or audio; reviewers saw the owner's forms instead of an inspection view; files on public claims were readable by any signed-in user; nothing linked a decision to the evidence it covered; and scanner failures were not surfaced.
+
+Implemented in migration `0010_evidence_attachments.sql`, the `/api/evidence*` routes, `src/lib/evidence/*`, `src/components/evidence.tsx`, the record, review, verification and evidence pages, and `scripts/worker.mjs`.
+
+Observed checks (local container):
+- SQL: `tests/database/evidence.sql` 72 checks, plus the updated acceptance (24), extended (8) and compatibility (16) suites — 120 passed on PostgreSQL 16 with the local auth/storage shims.
+- Unit: 198 passed (40 new: file signatures for all twelve types, format registry matched against the migration's seed, bucket list and category constraint, state mapping, error responses).
+- Browser: `tests/e2e/evidence.spec.ts` passed on desktop and mobile against the in-memory Supabase stand-in (create a claim with three files and a link, refusal of a renamed web page and an executable, gating on the security check, verifier denied before assignment, signed preview and download, verification request, per-item review, decision, student feedback). The standard suite (43) passed against an unconfigured build.
+- `npm run typecheck` and `npm run build` passed. The repository has no lint script, so no lint check was run.
+
+Not tested: real Supabase Storage (signed upload PUT, bucket limits and policies, CORS, the range read at finalisation), the worker against a real malware scanner, notifications delivery, and real phone browsers (camera capture was only checked for markup). Not implemented: resumable uploads for files above about 50 MB, HEIC preview conversion, EXIF stripping, thumbnails generated on the server.

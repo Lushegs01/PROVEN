@@ -22,7 +22,7 @@ select test_assert((select visibility='private' and not discoverable from profil
 insert into affiliations(user_id,institution_name,programme,start_date) values(auth.uid(),'TEST Non-partner College','Engineering','2025-01-01');
 select test_assert((select status='Provisional' from affiliations where user_id=auth.uid()),'national registration permits provisional non-partner education');
 insert into journey_records(id,user_id,title,category,description,contribution,start_date) values('30000000-0000-4000-8000-000000000001',auth.uid(),'TEST Solar project','Academic project','Designed irrigation controls for a test project.','I designed the sensor circuit.','2026-01-01');
-insert into evidence(id,record_id,user_id,kind,label,external_url) values('40000000-0000-4000-8000-000000000001','30000000-0000-4000-8000-000000000001',auth.uid(),'url','TEST repository','https://example.com/test');
+select add_evidence_link('30000000-0000-4000-8000-000000000001','TEST repository','https://example.com/test');
 select request_verification('30000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000003');
 select test_assert((select status='Pending verification' from journey_records where id='30000000-0000-4000-8000-000000000001'),'request enters pending state');
 do $$ begin begin update journey_records set status='Verified' where id='30000000-0000-4000-8000-000000000001'; raise exception 'FAIL: student rewrote authority field'; exception when insufficient_privilege then raise notice 'PASS: authority fields reject direct writes'; end; end $$;
