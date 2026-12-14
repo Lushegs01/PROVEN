@@ -11,9 +11,15 @@ JSON request/response bodies. All write requests require a matching `Origin`, a 
 | `/api/records` | POST | title, category, description, contribution, start_date, end_date, organisation_name, visibility. Starts self-reported. |
 | `/api/records/:id` | PATCH | Same validated record fields. Revisions invalidate current approval. |
 | `/api/records/:id/skills` | POST | skill_id; owner only. |
-| `/api/evidence` | POST | record_id, label, mime_type, size_bytes. Returns evidence ID and private signed upload URL. |
-| `/api/evidence/complete` | POST | id, sha256. Confirms stored object size and creates one scan job. |
-| `/api/evidence/:id` | GET | Clean, permitted files only; redirects to 60-second signed download. |
+| `/api/evidence` | POST | record_id, filename, mime_type, size_bytes, sha256, description, category. The database checks ownership, format, size, per-claim limit, quota and duplicates; returns `{id, upload_url}` (a private signed upload URL for a server-chosen path), or `{id, resumed, stored:true}` when an interrupted upload of the same file already reached storage. 413 too large, 415 type refused, 409 duplicate/limit/quota. |
+| `/api/evidence?record_id=UUID` | GET | The claim's evidence as row-level security allows (owner, assigned verifier, authorised viewers). No-store. |
+| `/api/evidence/complete` | POST | id. Idempotent. Reads the stored object's first bytes with the service role, records the upload against storage metadata (size and type), rejects content that does not match its type, and queues the integrity check and malware scan. 409 if the object has not reached storage yet. |
+| `/api/evidence/:id?mode=preview\|download` | GET | Clean, non-withdrawn files only, re-authorised by `authorize_evidence_access` on every request (non-owner access is logged); 303 to a 60-second signed URL with `no-store`, `no-referrer`. 404 otherwise, including quarantined, pending and other users' files. |
+| `/api/evidence/:id` | PATCH | description, category. Owner only; identity, file and hash cannot change. |
+| `/api/evidence/:id` | DELETE | reason (optional). Withdraws: the row and its review history stay; files no reviewer saw are purged by the worker. Withdrawing evidence under a decision flags the claim for reassessment. |
+| `/api/evidence/:id/retry` | POST | Owner only. Requeues a failed security check, or issues a fresh upload URL for an unfinished upload. |
+| `/api/evidence/:id/review` | POST | outcome (`reviewed`, `insufficient`, `inconsistent`, `clarification_requested`), note. Assigned verifier on an open request only. Never changes the claim's verification status. |
+| `/api/evidence/link` | POST | record_id, label, external_url (HTTPS, no embedded credentials), description, category. |
 | `/api/workflow` | POST | Discriminated action; see below. |
 | `/api/organisation` | POST | Registration, opportunity management, shortlists, assessments, assessor assignment and privileged admin actions. |
 | `/api/credentials/issue` | POST | record_id, organisation_id, valid_until. Requires issuer scope, approved current revision, signing keys and server registration key. |
@@ -25,10 +31,10 @@ JSON request/response bodies. All write requests require a matching `Origin`, a 
 | `/p/:slug` | GET | Opt-in public introduction and public active records only. |
 | `/share/:token` | GET | Hashed bearer token; selected records, expiry and revocation checked on every server render. |
 
-Workflow actions: `verify` (rid, org, verifier), `decide` (request, verdict, reason, review_method), `apply` (oid, note, records), `stage` (aid, next_stage, reason), `share` (selected, expires), `revoke_share` (sid), `credential_status` (cid, next_status, reason), `evaluate` (sid, result_score, result_feedback), `interview` (aid, at_time, place, invitation), `evidence_url` (record_id, label, external_url), `data_request` (kind, details), `submission` (version_id, submission_url, notes), `affiliation` (institution_name, programme, start_date), `skill` (skill_id), `read_notification` (id), `archive` (id), `email_preferences` (enabled).
+Workflow actions: `verify` (rid, org, verifier), `decide` (request, verdict, reason, review_method), `apply` (oid, note, records), `stage` (aid, next_stage, reason), `share` (selected, expires), `revoke_share` (sid), `credential_status` (cid, next_status, reason), `evaluate` (sid, result_score, result_feedback), `interview` (aid, at_time, place, invitation), `evidence_url` (record_id, label, external_url; prefer `/api/evidence/link`), `data_request` (kind, details), `submission` (version_id, submission_url, notes), `affiliation` (institution_name, programme, start_date), `skill` (skill_id), `read_notification` (id), `archive` (id), `email_preferences` (enabled).
 
 Organisation actions: `register`, `opportunity`, `opportunity_status`, `shortlist`, `assessment`, `assign_assessor`, `review_organisation`, `grant_membership`. Exact shapes are in the Zod discriminated union in `src/app/api/organisation/route.ts`.
 
-Responses: `201` for created resources where applicable, `200` for confirmed operations, `400` for invalid input or rejected workflows, `401` for missing session, `403` for quarantined evidence, `503` for missing infrastructure. Public cryptographic check failures use `422`. Database errors are not echoed to clients. Further error-code granularity is an outstanding operational improvement.
+Responses: `201` for created resources where applicable, `200` for confirmed operations, `400` for invalid input or rejected workflows, `401` for missing session, `404` for evidence the caller may not open (including quarantined or unscanned files), `409` for state conflicts (duplicate evidence, attachments not ready for a verification request), `413`/`415` for refused files, `503` for missing infrastructure. Public cryptographic check failures use `422`. Database errors are not echoed to clients. Further error-code granularity is an outstanding operational improvement.
 
 Lists currently have fixed server-side limits of 30–50 records. Cursor pagination, API versioning and public API credentials are not yet implemented.

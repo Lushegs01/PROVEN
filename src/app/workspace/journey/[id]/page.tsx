@@ -1,5 +1,67 @@
+import Link from 'next/link';
 import {notFound} from 'next/navigation';
+import {AlertTriangle} from 'lucide-react';
 import {workspace,RecordRow} from '@/lib/workspace';
 import {SectionHeading,Badge,DateLabel} from '@/components/ui';
-import {ActionForm,Field,EvidenceUpload,SimpleAction} from '@/components/forms';
-export default async function RecordDetail({params}:{params:Promise<{id:string}>}){const {id}=await params;const w=await workspace();if(w.demo)notFound();const {data}=await w.db!.from('journey_records').select('*').eq('id',id).single();if(!data)notFound();const r=data as RecordRow;const [{data:evidence},{data:history},{data:skillList},{data:linked}]=await Promise.all([w.db!.from('evidence').select('*').eq('record_id',id),w.db!.from('record_revisions').select('id,revision,created_at').eq('record_id',id).order('revision',{ascending:false}),w.db!.from('skills').select('id,name').order('name'),w.db!.from('record_skills').select('skills(name)').eq('record_id',id)]);return <><SectionHeading eyebrow={r.category.toUpperCase()} title={r.title} description={`${r.organisation_name||'Independent work'} · ${r.visibility}`}/><div className="page-columns"><div><article className="detail-content"><Badge status={r.status}/><p><DateLabel date={r.start_date}/> — {r.end_date?<DateLabel date={r.end_date}/>: 'Ongoing'}</p><h2>The work</h2><p>{r.description}</p><h2>Personal contribution</h2><p>{r.contribution}</p><h2>Evidence</h2>{evidence?.length?evidence.map(e=><div className="list-card" key={e.id}><strong style={{fontSize:12}}>{e.label}</strong><p>{e.kind==='url'?'External reference · authenticity not independently established':`${e.upload_status} · safety scan: ${e.scan_status}`}</p>{e.kind==='url'?<a className="text-link" href={e.external_url} target="_blank" rel="noreferrer">Open external reference ↗</a>:e.scan_status==='clean'?<a className="text-link" href={`/api/evidence/${e.id}`}>Access file ↗</a>:null}</div>):<p>No evidence attached yet.</p>}<h2>Related skills</h2><div className="timeline-tags">{linked?.map((l,i)=><span className="chip" key={i}>{JSON.stringify(l.skills)}</span>)}</div><h2>Revision history</h2><p>Current revision: {data.revision}. {history?.length||0} prior revisions retained. Changing reviewed content requires a new verification.</p><div className="toolbar"><SimpleAction payload={{action:'archive',id}} label="Archive record" confirm="Archive this record? Historical decisions and revisions will be retained."/></div></article><div style={{marginTop:22}}><EvidenceUpload recordId={id}/></div><div style={{marginTop:22}}><ActionForm action={{action:'evidence_url',record_id:id}} label="Attach reference"><h2>Link to supporting work</h2><Field label="Reference name" name="label"/><Field label="HTTPS URL" name="external_url" type="url" help="Repository, project demo, publication or other supporting reference."/></ActionForm></div><div style={{marginTop:22}}><ActionForm endpoint={`/api/records/${id}`} method="PATCH" label="Save changes"><h2>Edit record</h2><Field label="Title" name="title" defaultValue={r.title}/><input type="hidden" name="category" value={r.category}/><input type="hidden" name="start_date" value={r.start_date}/><input type="hidden" name="end_date" value={r.end_date||''}/><input type="hidden" name="organisation_name" value={r.organisation_name}/><input type="hidden" name="visibility" value={r.visibility}/><Field label="Description" name="description" type="textarea" defaultValue={r.description}/><Field label="Your contribution" name="contribution" type="textarea" defaultValue={r.contribution}/></ActionForm></div></div><aside><ActionForm action={{action:'verify',rid:id}} label="Request verification"><h2>Ask a trusted source</h2><p className="muted" style={{fontSize:11,marginBottom:20}}>Use the organisation and assigned verifier IDs supplied by an authorised partner. This grants the assigned verifier access to this claim and clean evidence.</p><Field label="Organisation ID" name="org"/><Field label="Assigned verifier ID" name="verifier"/></ActionForm><div style={{marginTop:22}}><ActionForm endpoint={`/api/records/${id}/skills`} label="Link skill"><h2>Connect a skill</h2><label className="field">Skill<select name="skill_id">{skillList?.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><p className="muted" style={{fontSize:10}}>Linking a skill does not establish assessed competency.</p></ActionForm></div></aside></div></>}
+import {ActionForm,Field,SimpleAction} from '@/components/forms';
+import {EvidenceManager,EvidenceViewer} from '@/components/evidence';
+import {loadEvidenceLimits,loadRecordEvidence} from '@/lib/evidence/load';
+import {evidenceState} from '@/lib/evidence/formats';
+
+type Request={id:string;status:string;created_at:string;evidence_ids:string[];assigned_to:string|null;record_revision:number};
+
+export default async function RecordDetail({params}:{params:Promise<{id:string}>}){
+  const {id}=await params;const w=await workspace();if(w.demo)notFound();
+  const {data}=await w.db!.from('journey_records').select('*').eq('id',id).single();if(!data)notFound();
+  const r=data as RecordRow&{revision:number;reassessment_required:boolean;user_id:string};
+  const owner=r.user_id===w.user!.id;
+  const [{rows,reviews},{data:history},{data:linked},limits,{data:requests},{data:skillList}]=await Promise.all([
+    loadRecordEvidence(w.db!,id),
+    w.db!.from('record_revisions').select('id,revision,created_at').eq('record_id',id).order('revision',{ascending:false}),
+    w.db!.from('record_skills').select('skills(name)').eq('record_id',id),
+    loadEvidenceLimits(w.db!),
+    w.db!.from('verification_requests').select('id,status,created_at,evidence_ids,assigned_to,record_revision').eq('record_id',id).order('created_at',{ascending:false}).limit(20),
+    owner?w.db!.from('skills').select('id,name').order('name'):Promise.resolve({data:[] as {id:string;name:string}[]}),
+  ]);
+  const reqs=(requests??[]) as Request[];
+  const open=reqs.find(q=>['pending','more_information'].includes(q.status));
+  const assignedToMe=reqs.find(q=>q.assigned_to===w.user!.id&&q.status!=='cancelled');
+  const skillNames=(linked??[]).map(l=>(l.skills as unknown as {name?:string}|null)?.name).filter(Boolean) as string[];
+  const active=rows.filter(e=>!e.withdrawn_at);
+  const unready=active.filter(e=>e.kind==='file'&&evidenceState(e)!=='available').length;
+  const ready=active.filter(e=>evidenceState(e)==='available').length;
+  const lockedNotice=open?'A review is in progress. The reviewer sees evidence you add now, marked as added after the request.'
+    :['Verified','Rejected'].includes(r.status)?'This claim has a review decision. Adding or removing evidence flags the decision for reassessment; it will no longer be presented as covering the current evidence.':undefined;
+  return <>
+    <SectionHeading eyebrow={r.category.toUpperCase()} title={r.title} description={`${r.organisation_name||'Independent work'} · ${r.visibility}`}/>
+    <div className="page-columns"><div>
+      <article className="detail-content">
+        <Badge status={r.status}/>
+        {r.reassessment_required&&<p className="ev-notice"><AlertTriangle size={14}/>The evidence changed after the last review decision. That decision covers the earlier evidence only; request a new review to cover the current evidence.</p>}
+        <p><DateLabel date={r.start_date}/> — {r.end_date?<DateLabel date={r.end_date}/>:'Ongoing'}</p>
+        <h2>The work</h2><p>{r.description}</p>
+        <h2>Personal contribution</h2><p>{r.contribution}</p>
+        {owner
+          ?<EvidenceManager recordId={id} initial={rows} limits={limits} reviews={reviews} lockedNotice={lockedNotice}/>
+          :<section className="ev-section"><h2>Supporting evidence</h2><p className="muted">Files open through short-lived private links. Evidence supports the claim; it is not itself a verification.</p>
+            {assignedToMe&&<p className="toolbar"><Link className="button secondary small" href={`/workspace/console/review/${assignedToMe.id}`}>Open in the review workspace ↗</Link></p>}
+            <EvidenceViewer rows={rows} reviews={reviews}/></section>}
+        <h2>Related skills</h2><div className="timeline-tags">{skillNames.length?skillNames.map(n=><span className="chip" key={n}>{n}</span>):<span className="muted">None linked yet.</span>}</div>
+        <h2>Revision history</h2><p>Current revision: {r.revision}. {history?.length||0} prior revisions retained. Changing reviewed content requires a new verification.</p>
+        {owner&&<div className="toolbar"><SimpleAction payload={{action:'archive',id}} label="Archive record" confirm="Archive this record? Historical decisions and revisions will be retained."/></div>}
+      </article>
+      {owner&&<div style={{marginTop:22}}><ActionForm endpoint={`/api/records/${id}`} method="PATCH" label="Save changes"><h2>Edit record</h2><Field label="Title" name="title" defaultValue={r.title}/><input type="hidden" name="category" value={r.category}/><input type="hidden" name="start_date" value={r.start_date}/><input type="hidden" name="end_date" value={r.end_date||''}/><input type="hidden" name="organisation_name" value={r.organisation_name}/><input type="hidden" name="visibility" value={r.visibility}/><Field label="Description" name="description" type="textarea" defaultValue={r.description}/><Field label="Your contribution" name="contribution" type="textarea" defaultValue={r.contribution}/><p className="muted" style={{fontSize:11}}>Changing the description or contribution creates a new revision and cancels any open review. Evidence stays attached.</p></ActionForm></div>}
+    </div>
+    {owner&&<aside>
+      <ActionForm action={{action:'verify',rid:id}} label="Request verification">
+        <h2>Ask a trusted source</h2>
+        <p className="muted" style={{fontSize:11,marginBottom:12}}>Use the organisation and assigned verifier IDs supplied by an authorised partner. The assigned verifier sees this claim and the evidence that has passed its checks.</p>
+        <p className="muted" style={{fontSize:11,marginBottom:20}}>{ready} evidence item{ready===1?'':'s'} ready for review{unready?` · ${unready} still uploading, being checked, or needing attention (finish or remove ${unready===1?'it':'them'} first)`:''}.</p>
+        <Field label="Organisation ID" name="org"/><Field label="Assigned verifier ID" name="verifier"/>
+      </ActionForm>
+      {reqs.length>0&&<div className="panel" style={{marginTop:22}}><div className="panel-header"><h2>Review history</h2></div><div className="panel-body">{reqs.map(q=><p key={q.id} style={{fontSize:12,marginBottom:10}}><strong>{q.status.replace('_',' ')}</strong> · <DateLabel date={q.created_at}/> · revision {q.record_revision} · {q.evidence_ids.length} evidence item(s) at request</p>)}<Link className="text-link" href="/workspace/verification">Decisions and feedback ↗</Link></div></div>}
+      <div style={{marginTop:22}}><ActionForm endpoint={`/api/records/${id}/skills`} label="Link skill"><h2>Connect a skill</h2><label className="field">Skill<select name="skill_id">{skillList?.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><p className="muted" style={{fontSize:10}}>Linking a skill does not establish assessed competency.</p></ActionForm></div>
+    </aside>}
+    </div>
+  </>;
+}

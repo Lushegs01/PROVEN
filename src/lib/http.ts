@@ -9,6 +9,21 @@ const appErrors:Record<string,{status:number;error:string}>={
   'Record unavailable':{status:404,error:'The record was not found.'},
   'Evidence unavailable':{status:404,error:'The evidence was not found.'},
   'Report unavailable':{status:404,error:'That analysis was not found.'},
+  // Evidence (raised by the database functions in migration 0010).
+  'Evidence file type not accepted':{status:415,error:'This file type is not accepted. Use JPEG, PNG, WebP or HEIC images, MP4, WebM or MOV video, MP3, WAV, M4A or WebM audio, or PDF.'},
+  'Evidence file too large':{status:413,error:'This file is larger than the limit for its type.'},
+  'Evidence limit reached for this record':{status:409,error:'This claim already has the maximum number of attachments. Remove one before adding another.'},
+  'Evidence storage quota reached':{status:409,error:'Your evidence storage is full. Remove attachments you no longer need, then retry.'},
+  'Duplicate evidence':{status:409,error:'This file or link is already attached to this claim.'},
+  'Invalid evidence':{status:400,error:'Check the file and its details, then retry.'},
+  'Upload not confirmed':{status:409,error:'The upload has not reached storage yet. Retry the upload.'},
+  'Upload expired':{status:410,error:'This upload expired. Remove it and upload the file again.'},
+  'Attachments not ready':{status:409,error:'Some attachments are still uploading, awaiting their security check, or failed it. Wait for them to finish or remove them, then submit.'},
+  'Supporting evidence required':{status:409,error:'Attach the supporting evidence this kind of claim needs before requesting verification.'},
+  'Eligible independent verifier required':{status:403,error:'Choose an active verifier from a verified organisation. You cannot verify your own claim.'},
+  'Review not authorised':{status:403,error:'Only the verifier assigned to this claim can review it.'},
+  'Decision, method and rationale required':{status:400,error:'Add a review note of at least 10 characters.'},
+  'Record changed; new review required':{status:409,error:'The claim was edited after this request; a new review is required.'},
   'Daily analysis limit reached':{status:429,error:'You’ve reached today’s limit of 40 analyses. Try again tomorrow.'},
 };
 // PostgREST / PostgreSQL error codes. Row-level security denials and missing rows look the same to

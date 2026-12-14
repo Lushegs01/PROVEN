@@ -1,0 +1,91 @@
+/* Supporting evidence: picker, lists, previews. Uses the design tokens in globals.css. */
+.ev-section { margin-top: 28px }
+.ev-section > h2 { margin-bottom: 6px }
+.ev-section > .muted { font-size: 13px; margin-bottom: 16px }
+.ev-picker { margin-top: 14px }
+.ev-drop {
+  display: grid; justify-items: center; gap: 10px; padding: 22px 18px; text-align: center;
+  border-radius: var(--radius); background: var(--surface-muted); border: 1.5px dashed var(--line-strong); color: var(--ink-2);
+  transition: border-color var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+.ev-drop.dragging { border-color: var(--brand); background: var(--brand-soft) }
+.ev-drop > svg { color: var(--brand) }
+.ev-drop p { margin: 0; font-size: 14px }
+.ev-pick-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px }
+.ev-pick-actions .button { min-height: 40px }
+.ev-hint { font-size: 12px !important; color: var(--muted); max-width: 60ch }
+.ev-coarse { display: none !important }
+@media (pointer: coarse) { .ev-coarse { display: inline-flex !important } }
+.ev-privacy { font-size: 12px; color: var(--muted); margin: 10px 2px 0 }
+.ev-link-form { margin-top: 12px; padding: 16px; border-radius: var(--radius); background: #fff; box-shadow: inset 0 0 0 1px var(--line) }
+
+.ev-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px }
+.ev-item {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 14px; align-items: start;
+  padding: 14px; border-radius: var(--radius); background: #fff; box-shadow: inset 0 0 0 1px var(--line), var(--shadow-xs);
+}
+.ev-item.failed, .ev-item.quarantined, .ev-item.rejected, .ev-item.upload_failed { box-shadow: inset 0 0 0 1px var(--danger-line) }
+.ev-item.withdrawn { opacity: .72; background: var(--surface-muted) }
+.ev-thumb {
+  width: 56px; height: 56px; border-radius: var(--radius-sm); overflow: hidden; display: grid; place-items: center;
+  background: var(--tile); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line);
+}
+.ev-thumb img, .ev-thumb video { width: 100%; height: 100%; object-fit: cover }
+.ev-body { min-width: 0; display: grid; gap: 6px }
+.ev-title { display: grid; gap: 2px; min-width: 0 }
+.ev-title strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ev-title .muted { font-size: 12px; overflow-wrap: anywhere }
+.ev-body audio { width: 100%; max-width: 360px; height: 36px }
+.ev-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px }
+.ev-fields .field { margin: 0 }
+@media (max-width: 640px) { .ev-fields { grid-template-columns: 1fr } }
+.ev-description { font-size: 13px; margin: 0; color: var(--ink-2) }
+.ev-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px }
+.ev-help { font-size: 12px; color: var(--muted); margin: 0 }
+.ev-status { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink-2) }
+.ev-status progress { width: min(220px, 100%); height: 6px; accent-color: var(--brand) }
+.ev-ok { display: inline-flex; align-items: center; gap: 5px; color: var(--success) }
+.ev-bad { display: inline-flex; align-items: flex-start; gap: 5px; color: var(--danger) }
+.ev-bad svg { flex: none; margin-top: 1px }
+.ev-state { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: var(--radius-pill); font-weight: 550; background: var(--tile); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line) }
+.ev-state.good { background: var(--success-soft); color: var(--success); box-shadow: inset 0 0 0 1px #c3ebd7 }
+.ev-state.progress { background: var(--warning-soft); color: var(--warning); box-shadow: inset 0 0 0 1px var(--warning-line) }
+.ev-state.bad { background: var(--danger-soft); color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger-line) }
+.ev-actions { display: flex; gap: 4px }
+.ev-icon {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-sm); border: 0; background: transparent; color: var(--ink-2); cursor: pointer;
+}
+.ev-icon:hover { background: var(--tile) }
+.ev-icon:focus-visible { outline: none; box-shadow: var(--ring) }
+.ev-icon:disabled { opacity: .5; cursor: default }
+@media (max-width: 640px) {
+  .ev-item { grid-template-columns: 44px minmax(0, 1fr); }
+  .ev-thumb { width: 44px; height: 44px }
+  .ev-actions { grid-column: 1 / -1; justify-content: flex-end; border-top: 1px solid var(--line); padding-top: 6px }
+}
+.ev-empty { font-size: 13px; color: var(--muted); margin: 12px 0 0 }
+.ev-notice { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; color: var(--warning); background: var(--warning-soft); border-radius: var(--radius-sm); padding: 8px 10px; margin: 8px 0 0 }
+.ev-notice svg { flex: none; margin-top: 1px }
+.ev-integrity { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin: 0 }
+.ev-reviews { display: grid; gap: 6px }
+.ev-reviews .tip { font-size: 12px; margin: 0 }
+.ev-history { margin-top: 14px; font-size: 13px }
+.ev-history .text-link { background: none; border: 0; padding: 0; cursor: pointer }
+.ev-review-form { margin-top: 8px; padding: 12px; border-radius: var(--radius-sm); background: var(--surface-muted); box-shadow: inset 0 0 0 1px var(--line); display: grid; gap: 8px }
+.ev-review-form .field { margin: 0 }
+
+.ev-dialog { width: min(920px, 96vw); max-height: 92vh; padding: 0; border: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg) }
+.ev-dialog::backdrop { background: rgb(6 11 31 / 55%) }
+.ev-dialog-head, .ev-dialog-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px }
+.ev-dialog-head strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.ev-dialog-foot { border-top: 1px solid var(--line); font-size: 12px; flex-wrap: wrap }
+.ev-dialog-body { background: var(--navy-deep); display: grid; place-items: center; min-height: 240px }
+.ev-dialog-body img, .ev-dialog-body video { max-width: 100%; max-height: 70vh; display: block }
+.ev-dialog-body audio { width: min(480px, 90%); margin: 40px 0 }
+.ev-dialog-body iframe { width: 100%; height: 70vh; border: 0; background: #fff }
+.ev-dialog-body .muted { color: #c9d1e6; padding: 30px; text-align: center }
+.ev-dialog-body .muted .text-link { color: #fff }
+.ev-count { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted) }
+.plain-fieldset { border: 0; padding: 0; margin: 0; min-width: 0 }
+.plain-fieldset:disabled { opacity: .7 }
+.ev-plain { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 12px; color: var(--ink-2) }

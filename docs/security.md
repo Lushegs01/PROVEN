@@ -11,6 +11,16 @@
 - Share tokens are 256-bit random bearer values stored as SHA-256 hashes. Scope is selected records, expiry at most 30 days, checked at every read. Revocation is immediate for later page reads. Already downloaded data cannot be recalled; previously minted file URLs may work for up to 60 seconds. Restricted links currently return no files or private contacts.
 - Application record access is explicitly selected on apply. Withdrawal removes that permission path. Other independently granted/public access may still exist.
 
+## Evidence attachments
+
+- Uploads go straight from the browser to the private `evidence` bucket through a signed upload URL for a server-chosen path. Clients cannot insert, update or delete evidence rows; every change goes through security-definer functions that check ownership, archive state, format, per-type size, per-claim count, per-user quota, duplicates and rate limits. The bucket's own type list and 50 MB limit back this up.
+- Content is checked three times: in the browser (leading bytes against the declared type), on finalisation (first kilobyte of the stored object, read with the service role) and by the worker (full SHA-256 against the hash recorded at start, byte size and signature) before the malware scan. A mismatch is recorded as `rejected` and the object is purged. Extensions and browser-reported types only choose which type to declare.
+- Files are unavailable to everyone, the owner included, until the scan returns clean. A scanner error is recorded as `scan_failed`, never as clean, and the owner can retry it. Quarantined and rejected objects are deleted from storage; their rows stay for the audit trail.
+- Files open only through `authorize_evidence_access` plus a 60-second signed URL, re-checked on every open. Readers are the owner, the verifier assigned to an open or decided request on that claim, and recipients of a narrower explicit share or application consent. A public claim exposes evidence counts, never files. Non-owner opens are logged.
+- Uploaded evidence never changes verification status. A request snapshots the evidence it covers; decisions record what they covered; evidence added or withdrawn after an approval or rejection flags the claim for reassessment and notifies the owner.
+- Stale unfinished uploads are swept: finished when the object exists, otherwise abandoned and purged after `stale_upload_hours`. Uploaded rows whose object disappeared are marked failed.
+- Known limits: no resumable (TUS) uploads, so a file must upload in one request; HEIC is stored and downloadable but most browsers cannot preview it and there is no server conversion; image metadata such as EXIF location is not stripped, so the form asks people to remove it before uploading.
+
 ## Credential trust
 
 The configured platform issuer key signs on behalf of approved organisation workflows. This is a trust deployment decision, not a decentralized organisation key system. P-256 ES256 signatures use IEEE P1363 encoding and an allowlisted algorithm/key ID. The checker never resolves attacker-supplied key URLs. It checks the signed subject and record against current registry bindings and queries status without caching.
