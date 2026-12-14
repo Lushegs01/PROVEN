@@ -112,7 +112,12 @@ const geminiResponse=z.object({
 const REFUSAL_REASONS=new Set(['SAFETY','RECITATION','BLOCKLIST','PROHIBITED_CONTENT','SPII','LANGUAGE','IMAGE_SAFETY']);
 
 const GEMINI_TIMEOUT_MS=90000;
-const geminiThinking=()=>{const v=(process.env.PROVEN_AI_THINKING||'low').trim().toLowerCase();return v==='default'||v===''?null:v};
+// The API's ThinkingLevel enum is written in capitals (MINIMAL, LOW, MEDIUM, HIGH); accept any case in the setting.
+const geminiThinking=()=>{const v=(process.env.PROVEN_AI_THINKING||'low').trim().toUpperCase();return v==='DEFAULT'||v===''?null:v};
+// Google's error envelope: {error:{code,status,message}}. Only the status and a short message are logged; never posting text.
+const geminiError=(body:string)=>{try{const e=(JSON.parse(body) as {error?:{status?:unknown;message?:unknown}}).error;return {errorStatus:typeof e?.status==='string'?e.status:null,errorMessage:typeof e?.message==='string'?e.message.slice(0,300):null}}catch{return {errorStatus:null,errorMessage:null}}};
+const TRANSIENT=new Set([500,502,503,504]);
+const pause=(ms:number)=>new Promise(r=>setTimeout(r,ms));
 
 export const geminiComplete:Complete=async({system,user})=>{
   if(!aiConfigured())throw new AiUnavailableError('unconfigured','Requirement analysis is not configured on this PROVEN deployment.');
@@ -134,15 +139,23 @@ export const geminiComplete:Complete=async({system,user})=>{
       if(/thinking/i.test(detail)){console.warn('[fit] gemini rejected thinking setting; retrying without it',{model,thinking});thinking=null;res=await call(null)}
       else res=new Response(detail,{status:400});
     }
+    // The free tier in particular answers 503 ("model overloaded") at busy times; retry once if there is time left.
+    if(TRANSIENT.has(res.status)&&deadline-Date.now()>15000){
+      const detail=await res.text().catch(()=>'');
+      console.warn('[fit] gemini transient error; retrying once',{model,thinking,status:res.status,ms:Date.now()-started,...geminiError(detail)});
+      await pause(2000);res=await call(thinking);
+    }
   }catch(e){
     console.warn('[fit] gemini request failed',{model,thinking,ms:Date.now()-started,error:e instanceof Error?e.name:'unknown'});
     if(e instanceof Error&&(e.name==='TimeoutError'||e.name==='AbortError'))throw new AiUnavailableError('timeout','The analysis service took too long to respond.');
     throw new AiUnavailableError('provider','The analysis service is unavailable right now.');
   }
   const log=(extra:Record<string,unknown>)=>console.info('[fit] gemini',{model,thinking,status:res.status,ms:Date.now()-started,...extra});
-  if(!res.ok)log({});
+  if(!res.ok){const detail=await res.clone().text().catch(()=>'');log(geminiError(detail))}
   if(res.status===401||res.status===403)throw new AiUnavailableError('unconfigured','The analysis service rejected PROVEN’s credentials.');
   if(res.status===429)throw new AiUnavailableError('provider','The analysis service’s usage limit has been reached for now.');
+  if(res.status===404)throw new AiUnavailableError('unconfigured','The configured analysis model was not found. Check PROVEN_AI_MODEL.');
+  if(TRANSIENT.has(res.status))throw new AiUnavailableError('provider','The analysis service is busy right now.');
   if(!res.ok)throw new AiUnavailableError('provider','The analysis service is unavailable right now.');
   let body:z.infer<typeof geminiResponse>;
   try{body=geminiResponse.parse(await res.json())}catch{throw new AiUnavailableError('invalid_output','The analysis service returned an unreadable result.')}

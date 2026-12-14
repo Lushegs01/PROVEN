@@ -44,9 +44,9 @@ describe('Gemini adapter',()=>{
   it('asks for low thinking by default, and can leave the model default',async()=>{
     useGemini();reply=ok();
     await geminiComplete({system:'s',user:'u'});
-    expect(seen!.body.generationConfig.thinkingConfig).toEqual({thinkingLevel:'low'});
+    expect(seen!.body.generationConfig.thinkingConfig).toEqual({thinkingLevel:'LOW'});
     process.env.PROVEN_AI_THINKING='minimal';await geminiComplete({system:'s',user:'u'});
-    expect(seen!.body.generationConfig.thinkingConfig).toEqual({thinkingLevel:'minimal'});
+    expect(seen!.body.generationConfig.thinkingConfig).toEqual({thinkingLevel:'MINIMAL'});
     process.env.PROVEN_AI_THINKING='default';await geminiComplete({system:'s',user:'u'});
     expect(seen!.body.generationConfig.thinkingConfig).toBeUndefined();
   });
@@ -61,6 +61,16 @@ describe('Gemini adapter',()=>{
     await expect(parseJobDescription(job)).rejects.toMatchObject({reason:'provider'});
     expect(calls).toHaveLength(1);
   });
+  it('retries once after a busy (503) answer, then succeeds',async()=>{
+    useGemini();queue=[{status:503,body:{error:{code:503,message:'The model is overloaded.',status:'UNAVAILABLE'}}}];reply=ok();
+    await expect(parseJobDescription(job)).resolves.toMatchObject({model:'gemini-3.6-flash'});
+    expect(calls).toHaveLength(2);
+  });
+  it('reports a busy service when the retry is busy too',async()=>{
+    useGemini();reply={status:503,body:{error:{code:503,status:'UNAVAILABLE'}}};
+    await expect(parseJobDescription(job)).rejects.toMatchObject({reason:'provider',message:expect.stringMatching(/busy/)});
+    expect(calls).toHaveLength(2);
+  });
   it('ignores thought parts and joins the answer text',async()=>{
     useGemini();const t=JSON.stringify(output);reply={status:200,body:{candidates:[{content:{parts:[{text:'reasoning',thought:true},{text:t.slice(0,40)},{text:t.slice(40)}]},finishReason:'STOP'}]}};
     await expect(geminiComplete({system:'s',user:'u'})).resolves.toMatchObject({is_job_posting:true});
@@ -69,7 +79,9 @@ describe('Gemini adapter',()=>{
     [{status:429,body:{error:{code:429,status:'RESOURCE_EXHAUSTED'}}},'provider',/usage limit/],
     [{status:401,body:{}},'unconfigured',/credentials/],
     [{status:403,body:{}},'unconfigured',/credentials/],
-    [{status:500,body:{}},'provider',/unavailable/],
+    [{status:500,body:{}},'provider',/busy/],
+    [{status:400,body:{}},'provider',/unavailable/],
+    [{status:404,body:{error:{code:404,status:'NOT_FOUND'}}},'unconfigured',/PROVEN_AI_MODEL/],
     [{status:200,body:{promptFeedback:{blockReason:'SAFETY'}}},'refused',/declined/],
     [ok(JSON.stringify(output),{finishReason:'SAFETY'}),'refused',/declined/],
     [ok('{"is_job_posting":true,"job":{',{finishReason:'MAX_TOKENS'}),'invalid_output',/incomplete/],
