@@ -1,12 +1,13 @@
 import Link from 'next/link';
-import {Link2,ListChecks,Scale,ShieldCheck,ArrowUpRight} from 'lucide-react';
+import {Link2,ListChecks,Scale,ArrowUpRight} from 'lucide-react';
 import {workspace} from '@/lib/workspace';
 import {SectionHeading} from '@/components/ui';
 import {FitAnalyser} from '@/components/fit';
 import {loadHistory,staleness,type HistoryRow} from '@/lib/fit/report';
 import {loadPassportRows,buildPassport} from '@/lib/fit/passport';
 import {band} from '@/lib/fit/policy';
-import {aiConfigured,aiProvider,aiProviderLabel} from '@/lib/fit/ai';
+import {aiConfigured} from '@/lib/fit/ai';
+import {AiDisclosure} from './disclosure';
 import {FitDate,ScorePill} from './parts';
 import './fit.css';
 
@@ -28,7 +29,7 @@ export default async function Fit(){
       <div>
         {unconfigured&&<div className="notice">Requirement analysis isn’t configured on this deployment yet, so new analyses can’t run. Saved reports remain available.</div>}
         <FitAnalyser/>
-        <p className="fit-disclosure"><ShieldCheck size={14} aria-hidden="true"/>Only the job posting’s text is sent to PROVEN’s AI provider, {aiProviderLabel()}, to identify requirements.{aiProvider()==='gemini'?' Google may use text sent through its free tier to improve its products.':''} Your Passport is never sent; it is compared on PROVEN’s servers by fixed, published rules. Reports are private to you.</p>
+        <AiDisclosure/>
 
         <section className="fit-history" aria-labelledby="fit-history-title">
           <div className="fit-history-head"><h2 id="fit-history-title">Your analyses</h2>{history.length>1&&<span className="muted">Compare opportunities side by side</span>}</div>

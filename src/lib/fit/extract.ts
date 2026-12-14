@@ -153,14 +153,49 @@ const blockedTitle=/just a moment|attention required|access denied|are you a rob
 const loginWall=/(sign in|log in|join now) to (view|see|apply|continue)|authwall|you must be logged in/i;
 const jsNotice=/(enable|requires?) javascript|javascript (is )?(disabled|required)|you need to enable javascript/i;
 
+/**
+ * Next.js App Router pages stream their server-rendered data, including any JSON-LD a component renders,
+ * inside `self.__next_f.push([n,"..."])` calls; the browser only turns it into a <script> tag after running
+ * JavaScript. Decode those string literals (as JSON, never as code) and pull out JSON objects that are
+ * schema.org data, so such postings can be read without a browser.
+ */
+const FLIGHT_CHUNK=/self\.__next_f\.push\(\[\d+,("(?:[^"\\]|\\.)*")\]\)/g;
+const MAX_FLIGHT_CHARS=3_000_000;
+function balancedObject(s:string,start:number,limit=400_000){
+  let depth=0,inString=false,escaped=false;
+  for(let i=start;i<s.length&&i<start+limit;i++){
+    const c=s[i];
+    if(inString){if(escaped)escaped=false;else if(c==='\\')escaped=true;else if(c==='"')inString=false;continue}
+    if(c==='"')inString=true;else if(c==='{')depth++;else if(c==='}'&&--depth===0)return s.slice(start,i+1);
+  }
+  return null;
+}
+export function flightJsonLd(html:string):string[]{
+  if(!html.includes('self.__next_f'))return [];
+  let text='';
+  for(const m of html.matchAll(FLIGHT_CHUNK)){try{text+=JSON.parse(m[1]) as string}catch{/* not a string chunk */}if(text.length>MAX_FLIGHT_CHARS)break}
+  const found:string[]=[];const seen=new Set<number>();
+  for(const marker of ['{"@context"','{"@type"','{"@graph"']){
+    let from=0;
+    while(found.length<20){
+      const i=text.indexOf(marker,from);if(i<0)break;from=i+marker.length;
+      if(seen.has(i))continue;seen.add(i);
+      const obj=balancedObject(text,i);if(obj)found.push(obj);
+    }
+  }
+  return found;
+}
+
 export function extractFromHtml(html:string,pageUrl:string):Extraction{
   const doc=parse(html) as unknown as Node;
   const {m,title,canonical,ld}=meta(doc);
-  const postings=ld.flatMap(raw=>{try{return findJobPostings(JSON.parse(raw.trim().replace(/^<!--|-->$/g,'')))}catch{return []}});
+  const parseLd=(raw:string)=>{try{return findJobPostings(JSON.parse(raw.trim().replace(/^<!--|-->$/g,'')))}catch{return []}};
+  let postings=ld.flatMap(parseLd);
+  if(!postings.length)postings=flightJsonLd(html).flatMap(parseLd);
   const body=[...walk(doc)].find(n=>isElement(n)&&n.tagName==='body')??doc;
   const visible=mainContent(body);
   const allText=textOf(body);
-  const signals={jsRequired:allText.length<400&&(jsNotice.test(allText)||/id="(root|app|__next|__nuxt)"/.test(html)),blocked:blockedTitle.test(title),loginWall:loginWall.test(allText.slice(0,4000)),pageTitle:title.slice(0,200),textLength:visible.length};
+  const signals={jsRequired:allText.length<400&&(jsNotice.test(allText)||/id="(root|app|__next|__nuxt)"/.test(html)||html.includes('self.__next_f')),blocked:blockedTitle.test(title),loginWall:loginWall.test(allText.slice(0,4000)),pageTitle:title.slice(0,200),textLength:visible.length};
   if(postings.length){
     // Several postings on one page: prefer the one whose URL matches the page.
     const chosen=postings.find(p=>str(p.url)&&(str(p.url)===pageUrl||str(p.url)===canonical))??postings[0];

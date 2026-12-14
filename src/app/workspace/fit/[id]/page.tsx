@@ -8,6 +8,7 @@ import {loadPassportRows,buildPassport} from '@/lib/fit/passport';
 import {band} from '@/lib/fit/policy';
 import {FitAnalyser,ReanalyseButton,DeleteAnalysisButton} from '@/components/fit';
 import {FitDate,Meter,tone} from '../parts';
+import {AiDisclosure} from '../disclosure';
 import '../fit.css';
 
 export const metadata={title:'PROVEN Fit report'};
@@ -124,7 +125,7 @@ export default async function FitReport({params}:{params:Promise<{id:string}>}){
         {meta.truncated&&<p className="muted fit-note">The posting was very long, so only the first 40,000 characters were analysed.</p>}
         {meta.requirements_dropped?.ungrounded>0&&<p className="muted fit-note">{meta.requirements_dropped.ungrounded} suggested requirement{meta.requirements_dropped.ungrounded===1?' was':'s were'} discarded because {meta.requirements_dropped.ungrounded===1?'it':'they'} could not be found in the posting text.</p>}
         <details className="fit-description"><summary>View the job description PROVEN analysed</summary><div>{a.job_description}</div></details>
-        <details className="fit-correct"><summary>Correct or supplement the job description</summary><FitAnalyser correction initialUrl={a.source_url} initialDescription={a.job_description} initialTitle={a.job_title} initialOrganisation={a.organisation}/></details>
+        <details className="fit-correct"><summary>Correct or supplement the job description</summary><FitAnalyser correction initialUrl={a.source_url} initialDescription={a.job_description} initialTitle={a.job_title} initialOrganisation={a.organisation}/><AiDisclosure/></details>
       </div>
     </section>
   </>;

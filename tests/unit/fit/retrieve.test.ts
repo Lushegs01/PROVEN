@@ -9,6 +9,22 @@ const jsonLd=(o:unknown)=>`<script type="application/ld+json">${JSON.stringify(o
 const posting={'@context':'https://schema.org','@type':'JobPosting',title:'Graduate Software Engineer',hiringOrganization:{'@type':'Organization',name:'Acme Agritech'},description:`<p>${longDescription.replace(/\n/g,'<br>')}</p>`,employmentType:'FULL_TIME',datePosted:'2026-11-20',validThrough:'2027-01-15T23:59:00Z',jobLocation:{'@type':'Place',address:{addressLocality:'Lagos',addressCountry:'NG'}},baseSalary:{'@type':'MonetaryAmount',currency:'NGN',value:{'@type':'QuantitativeValue',minValue:400000,maxValue:600000,unitText:'MONTH'}},skills:'TypeScript, React'};
 
 describe('JobContentExtractor',()=>{
+  // Next.js App Router: JSON-LD rendered by a component exists only inside the streamed payload.
+  const flightPage=(payload:string,body='<div id="shell"></div>')=>{
+    const chunks=[payload.slice(0,40),payload.slice(40)]; // split across pushes, as React streams it
+    const push=(c:string)=>`<script>self.__next_f.push([1,${JSON.stringify(c).replace(/</g,'\\u003c')}])</script>`;
+    return `<!DOCTYPE html><html><head><title>Graduate Software Engineer | Careers</title></head><body>${body}<script>(self.__next_f=self.__next_f||[]).push([0])</script>${chunks.map(push).join('')}</body></html>`;
+  };
+  it('reads JobPosting JSON-LD streamed in a Next.js payload, as data',()=>{
+    const r=extractFromHtml(flightPage(`17:T13b2,${JSON.stringify(posting)}\n18:["$","div",null,{}]`),'https://careers.example.com/jobs/1');
+    expect(r.method).toBe('json_ld');
+    expect(r.job.title).toBe('Graduate Software Engineer');expect(r.job.organisation).toBe('Acme Agritech');
+    expect(r.job.description).toContain('build and maintain web applications');expect(r.job.description).not.toContain('<p>');
+  });
+  it('ignores streamed JSON that is not a job posting, and flags the page as script-rendered',()=>{
+    const r=extractFromHtml(flightPage(`5:{"@context":"https://schema.org","@type":"Organization","name":"x"}\n6:{"@type":"JobPosting","title":"broken"`),'https://careers.example.com/jobs/2');
+    expect(r.method).toBe('html');expect(r.job.description).toBe('');expect(r.signals.jsRequired).toBe(true);
+  });
   it('extracts schema.org JobPosting JSON-LD, including from @graph',()=>{
     const html=jobHtml('<div>Apply now</div>',jsonLd({'@context':'https://schema.org','@graph':[{'@type':'WebPage'},posting]}));
     const x=extractFromHtml(html,'https://jobs.example.com/1');
