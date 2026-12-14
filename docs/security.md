@@ -24,6 +24,7 @@ One configured public key is supported. Multi-issuer key discovery, key rotation
 - **Prompt injection:** posting text is untrusted data inside a random delimiter it cannot close; the model only extracts; each requirement must quote the posting verbatim or it is dropped; the model never sees the Passport and cannot set scores or verification status.
 - **Integrity:** `compatibility_analyses` and `compatibility_requirements` have owner-only SELECT (and DELETE on analyses) under RLS; clients cannot insert or update. Reports are written by `record_compatibility_analysis`, executable only by the service role, which checks the owner and any reanalysis parent. Scores are range-checked in the database.
 - **Abuse:** `begin_compatibility_analysis()` throttles 5 starts per minute and 40 per day per person; one in-flight analysis per link per server instance.
+- **AI provider data:** only posting text is sent, to Anthropic or Google depending on `PROVEN_AI_PROVIDER`; the key goes in a request header, never a URL. Google's free tier may use submitted content to improve its products; the Fit page names the provider and states this before analysis.
 - **Privacy:** reports are private, included in the data export and deleted with the account; nothing is shared with employers.
 
 ## Data governance before launch
