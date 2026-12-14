@@ -18,6 +18,8 @@ import type {RawRequirement} from './normalize';
  *   PROVEN_AI_MODEL     default claude-opus-5-5 (Anthropic) or gemini-3.6-flash (Gemini).
  *   PROVEN_AI_BASE_URL  optional: an Anthropic-compatible gateway, or another Gemini API host.
  *   PROVEN_AI_FALLBACKS "off" disables Anthropic server-side refusal fallbacks (e.g. through a gateway).
+ *   PROVEN_AI_THINKING  Gemini only: thinking level, default "low" (extraction needs little reasoning and
+ *                       the model's default level can be slow); "default" leaves the model's own setting.
  */
 export class AiUnavailableError extends Error{constructor(public reason:'unconfigured'|'provider'|'timeout'|'refused'|'invalid_output'|'not_a_job',message:string){super(message);this.name='AiUnavailableError'}}
 
@@ -109,28 +111,58 @@ const geminiResponse=z.object({
 }).loose();
 const REFUSAL_REASONS=new Set(['SAFETY','RECITATION','BLOCKLIST','PROHIBITED_CONTENT','SPII','LANGUAGE','IMAGE_SAFETY']);
 
+const GEMINI_TIMEOUT_MS=90000;
+// The API's ThinkingLevel enum is written in capitals (MINIMAL, LOW, MEDIUM, HIGH); accept any case in the setting.
+const geminiThinking=()=>{const v=(process.env.PROVEN_AI_THINKING||'low').trim().toUpperCase();return v==='DEFAULT'||v===''?null:v};
+// Google's error envelope: {error:{code,status,message}}. Only the status and a short message are logged; never posting text.
+const geminiError=(body:string)=>{try{const e=(JSON.parse(body) as {error?:{status?:unknown;message?:unknown}}).error;return {errorStatus:typeof e?.status==='string'?e.status:null,errorMessage:typeof e?.message==='string'?e.message.slice(0,300):null}}catch{return {errorStatus:null,errorMessage:null}}};
+const TRANSIENT=new Set([500,502,503,504]);
+const pause=(ms:number)=>new Promise(r=>setTimeout(r,ms));
+
 export const geminiComplete:Complete=async({system,user})=>{
   if(!aiConfigured())throw new AiUnavailableError('unconfigured','Requirement analysis is not configured on this PROVEN deployment.');
   const base=(process.env.PROVEN_AI_BASE_URL||GEMINI_BASE).replace(/\/+$/,'');
-  const url=`${base}/models/${encodeURIComponent(aiModel())}:generateContent`;
-  let res:Response;
+  const model=aiModel();
+  const url=`${base}/models/${encodeURIComponent(model)}:generateContent`;
+  const started=Date.now();const deadline=started+GEMINI_TIMEOUT_MS;
+  const call=(thinking:string|null)=>fetch(url,{method:'POST',signal:AbortSignal.timeout(Math.max(1000,deadline-Date.now())),headers:{'content-type':'application/json','x-goog-api-key':process.env.PROVEN_AI_API_KEY!},body:JSON.stringify({
+    systemInstruction:{parts:[{text:system}]},
+    contents:[{role:'user',parts:[{text:user}]}],
+    generationConfig:{responseMimeType:'application/json',responseJsonSchema:geminiSchema(),temperature:0,maxOutputTokens:16000,...(thinking?{thinkingConfig:{thinkingLevel:thinking}}:{})},
+  })});
+  let res:Response;let thinking=geminiThinking();
   try{
-    res=await fetch(url,{method:'POST',signal:AbortSignal.timeout(90000),headers:{'content-type':'application/json','x-goog-api-key':process.env.PROVEN_AI_API_KEY!},body:JSON.stringify({
-      systemInstruction:{parts:[{text:system}]},
-      contents:[{role:'user',parts:[{text:user}]}],
-      generationConfig:{responseMimeType:'application/json',responseJsonSchema:geminiSchema(),temperature:0,maxOutputTokens:16000},
-    })});
+    res=await call(thinking);
+    // A model or API version that does not accept the thinking setting rejects the request; retry once without it.
+    if(res.status===400&&thinking){
+      const detail=await res.text().catch(()=>'');
+      if(/thinking/i.test(detail)){console.warn('[fit] gemini rejected thinking setting; retrying without it',{model,thinking});thinking=null;res=await call(null)}
+      else res=new Response(detail,{status:400});
+    }
+    // The free tier in particular answers 503 ("model overloaded") at busy times; retry once if there is time left.
+    if(TRANSIENT.has(res.status)&&deadline-Date.now()>15000){
+      const detail=await res.text().catch(()=>'');
+      console.warn('[fit] gemini transient error; retrying once',{model,thinking,status:res.status,ms:Date.now()-started,...geminiError(detail)});
+      await pause(2000);res=await call(thinking);
+    }
   }catch(e){
+    console.warn('[fit] gemini request failed',{model,thinking,ms:Date.now()-started,error:e instanceof Error?e.name:'unknown'});
     if(e instanceof Error&&(e.name==='TimeoutError'||e.name==='AbortError'))throw new AiUnavailableError('timeout','The analysis service took too long to respond.');
     throw new AiUnavailableError('provider','The analysis service is unavailable right now.');
   }
+  const log=(extra:Record<string,unknown>)=>console.info('[fit] gemini',{model,thinking,status:res.status,ms:Date.now()-started,...extra});
+  if(!res.ok){const detail=await res.clone().text().catch(()=>'');log(geminiError(detail))}
   if(res.status===401||res.status===403)throw new AiUnavailableError('unconfigured','The analysis service rejected PROVEN’s credentials.');
   if(res.status===429)throw new AiUnavailableError('provider','The analysis service’s usage limit has been reached for now.');
+  if(res.status===404)throw new AiUnavailableError('unconfigured','The configured analysis model was not found. Check PROVEN_AI_MODEL.');
+  if(TRANSIENT.has(res.status))throw new AiUnavailableError('provider','The analysis service is busy right now.');
   if(!res.ok)throw new AiUnavailableError('provider','The analysis service is unavailable right now.');
   let body:z.infer<typeof geminiResponse>;
   try{body=geminiResponse.parse(await res.json())}catch{throw new AiUnavailableError('invalid_output','The analysis service returned an unreadable result.')}
   if(body.promptFeedback?.blockReason)throw new AiUnavailableError('refused','The analysis service declined to process this posting.');
   const candidate=body.candidates?.[0];
+  const usage=(body as {usageMetadata?:Record<string,unknown>}).usageMetadata;
+  log({finishReason:candidate?.finishReason??null,blockReason:body.promptFeedback?.blockReason??null,promptTokens:usage?.promptTokenCount,outputTokens:usage?.candidatesTokenCount,thoughtTokens:usage?.thoughtsTokenCount});
   if(candidate?.finishReason&&REFUSAL_REASONS.has(candidate.finishReason))throw new AiUnavailableError('refused','The analysis service declined to process this posting.');
   if(candidate?.finishReason==='MAX_TOKENS')throw new AiUnavailableError('invalid_output','The analysis service returned an incomplete result.');
   const text=(candidate?.content?.parts??[]).filter(p=>!p.thought&&typeof p.text==='string').map(p=>p.text).join('');
