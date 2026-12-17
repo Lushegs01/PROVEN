@@ -38,7 +38,7 @@ export default async function Overview({searchParams}:{searchParams:Promise<{jou
     {label:'Verified records',value:verified,icon:ShieldCheck,note:'Independently reviewed claims',tone:'#17924f',bg:'#e6f6ed',href:'/workspace/verification'},
     {label:'Skills documented',value:skills,icon:Shapes,note:'Connect skills to your work',tone:'#c2650a',bg:'#fff3e4',href:'/workspace/skills'},
   ];
-  const checklist=[['Introduce yourself','full_name'],['Add a professional headline','headline'],['Tell your story','bio'],['Add your location','location']] as const;
+  const checklist=[['Introduce yourself','full_name'],['Add a profile photo','avatar_path'],['Add a professional headline','headline'],['Tell your story','bio'],['Add your location','location']] as const;
   return <>
     <div className="section-heading">
       <div>

@@ -559,3 +559,16 @@ body:has(> .public-profile)::before, body:has(> main.empty)::before { content: '
 .credential-result dt { font-weight: 600 }
 .credential-result dd { margin: 0 }
 .credential-result details summary { cursor: pointer; font-size: 12px }
+img.avatar-photo { object-fit: cover; background: var(--surface-2, #eef2fb); display: block }
+.avatar-uploader { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; padding: 22px 30px; border-bottom: 1px solid var(--line) }
+.avatar-uploader strong { font-size: 15px }
+.avatar-uploader .muted { font-size: 12px; margin: 6px 0 12px; line-height: 1.5 }
+.avatar-uploader .toolbar { margin: 0 }
+.avatar-uploader .form-success, .avatar-uploader .form-error { margin-top: 10px }
+.avatar-uploader-image { position: relative }
+.avatar-uploader-busy { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; background: rgb(255 255 255 / 55%) }
+.avatar-uploader.compact { padding: 0; border: 0 }
+@media (max-width: 760px) { .avatar-uploader { grid-template-columns: 1fr; justify-items: start; padding: 20px } }
+.avatar-link { display: inline-flex; border-radius: 50% } .avatar-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px }
+.profile-photo { margin-bottom: 16px; box-shadow: 0 0 0 4px #fff, 0 6px 20px rgb(15 23 42 / 12%) }
+.person-line { display: flex; align-items: center; gap: 12px } .person-line h2 { margin: 0 }
