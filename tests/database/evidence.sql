@@ -213,6 +213,6 @@ select ev_assert((select scan_status='unscanned' from evidence where id='e400000
 
 -- Editing the claim's content starts a new revision and clears the reassessment flag.
 update journey_records set description='A six-month software engineering internship at TEST.' where id='e3000000-0000-4000-8000-000000000001';
-select ev_assert((select revision=2 and status='Self-reported' and not reassessment_required from journey_records where id='e3000000-0000-4000-8000-000000000001'),'a changed claim needs a new review');
+select ev_assert((select revision=2 and status='Evidence submitted' and not reassessment_required from journey_records where id='e3000000-0000-4000-8000-000000000001'),'a changed claim needs a new review');
 reset role;
 rollback;

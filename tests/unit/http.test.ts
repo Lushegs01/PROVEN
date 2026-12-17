@@ -1,6 +1,6 @@
 import {describe,it,expect} from 'vitest';
 import {z} from 'zod';
-import {failure} from '../../src/lib/http';
+import {failure,fieldMessages} from '../../src/lib/http';
 const status=(e:unknown)=>failure(e).status;
 const dbError=(code:string)=>Object.assign(new Error('db'),{code,details:'',hint:''});
 describe('failure status mapping',()=>{
@@ -12,4 +12,11 @@ describe('failure status mapping',()=>{
   it('reports rate limiting as 429',()=>expect(status(Object.assign(new Error('Rate limit exceeded'),{code:'P0001'}))).toBe(429));
   it('maps missing records thrown by routes to 404',()=>expect(status(new Error('Evidence unavailable'))).toBe(404));
   it('falls back to 400 without leaking the message',async()=>{const response=failure(new Error('secret internal detail'));expect(response.status).toBe(400);expect(JSON.stringify(await response.json())).not.toContain('secret')});
+});
+describe('field messages',()=>{
+  const messages=(schema:z.ZodType,value:unknown)=>fieldMessages(schema.safeParse(value).error!);
+  it('turns length, number and format errors into plain language per field',()=>expect(messages(z.object({reason:z.string().min(10),note:z.string().max(5),score:z.number().max(100),org:z.uuid(),at:z.iso.datetime(),day:z.iso.date(),kind:z.enum(['a','b'])}),{reason:'ok',note:'too long',score:150,org:'x',at:'2027-01-01',day:'x',kind:'c'})).toEqual({reason:'Use at least 10 characters.',note:'Use at most 5 characters.',score:'Enter 100 or less.',org:'Choose an option from the list.',at:'Enter a valid date and time.',day:'Enter a valid date.',kind:'Choose one of the options.'}));
+  it('keeps messages written into the schema',()=>expect(messages(z.object({d:z.string()}).refine(()=>false,{message:'End date must follow start date',path:['end_date']}),{d:'x'})).toEqual({end_date:'End date must follow start date'}));
+  it('treats a missing value or empty selection as required',()=>expect(messages(z.object({name:z.string().min(1),records:z.array(z.string()).min(1)}),{name:'',records:[]})).toEqual({name:'This field is required.',records:'Select at least one.'}));
+  it('sends the messages with a 400 response',async()=>{const body=await failure(z.object({reason:z.string().min(10)}).safeParse({reason:''}).error).json();expect(body.fields).toEqual({reason:'Use at least 10 characters.'})});
 });

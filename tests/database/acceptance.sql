@@ -52,7 +52,7 @@ do $$ begin begin perform read_share((select 'not-valid')); raise exception 'FAI
 insert into data_requests(user_id,kind,details) values(auth.uid(),'access','Please provide access to my test data.');
 select test_assert((select count(*)=1 from data_requests),'data-subject request persists');
 update journey_records set description='Revised test description requiring an independent re-review.' where id='30000000-0000-4000-8000-000000000001';
-select test_assert((select revision=2 and status='Self-reported' from journey_records where id='30000000-0000-4000-8000-000000000001'),'claim amendment invalidates approval and advances revision');
+select test_assert((select revision=2 and status='Evidence submitted' from journey_records where id='30000000-0000-4000-8000-000000000001'),'claim amendment invalidates approval, advances revision and keeps its evidence status');
 select test_assert((select count(*)=1 from record_revisions),'original reviewed content retained');
 reset role;
 insert into opportunities(id,organisation_id,title,type,description,location,work_mode,deadline,status) values('60000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000002','TEST Internship','Internship','Test-only opportunity for recruitment workflow','Lagos','Hybrid',now()+interval '1 month','published');

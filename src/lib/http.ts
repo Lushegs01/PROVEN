@@ -5,7 +5,6 @@ const generic='The operation could not be completed. Check your access and the c
 // Errors thrown by route handlers themselves, by message.
 const appErrors:Record<string,{status:number;error:string}>={
   'Origin not permitted':{status:403,error:'This request origin is not permitted.'},
-  'Issuance not authorised':{status:403,error:'You are not authorised to issue this credential.'},
   'Record unavailable':{status:404,error:'The record was not found.'},
   'Evidence unavailable':{status:404,error:'The evidence was not found.'},
   'Report unavailable':{status:404,error:'That analysis was not found.'},
@@ -24,6 +23,13 @@ const appErrors:Record<string,{status:number;error:string}>={
   'Review not authorised':{status:403,error:'Only the verifier assigned to this claim can review it.'},
   'Decision, method and rationale required':{status:400,error:'Add a review note of at least 10 characters.'},
   'Record changed; new review required':{status:409,error:'The claim was edited after this request; a new review is required.'},
+  // Administration and provider workflows (migrations 0003 and 0012).
+  'Account unavailable':{status:404,error:'No PROVEN account uses that email address. Ask the person to register first, then retry.'},
+  'MFA-verified administrator required':{status:403,error:'Verify your authenticator in Settings & privacy, then retry. Only platform administrators can grant memberships.'},
+  'MFA-verified administrator and documented review required':{status:403,error:'Verify your authenticator in Settings & privacy, then retry. Reviews need an evidence source and a rationale of at least 10 characters.'},
+  'Organisation unavailable':{status:404,error:'That organisation was not found.'},
+  'Assessor assignment not authorised':{status:403,error:'Choose an assessor from your organisation who did not make the submission.'},
+  'Issuance not authorised':{status:403,error:'You are not authorised to issue this credential.'},
   'Daily analysis limit reached':{status:429,error:'You’ve reached today’s limit of 40 analyses. Try again tomorrow.'},
 };
 // PostgREST / PostgreSQL error codes. Row-level security denials and missing rows look the same to
@@ -34,10 +40,28 @@ const dbCodes:Record<string,{status:number;error:string}>={
   '23505':{status:409,error:'This already exists.'},
 };
 
+type Issue=ZodError['issues'][number]&{origin?:string;format?:string;minimum?:number|bigint;maximum?:number|bigint};
+const formats:Record<string,string>={uuid:'Choose an option from the list.',datetime:'Enter a valid date and time.',date:'Enter a valid date.',url:'Enter a full web address, starting with https://.',email:'Enter a valid email address.'};
+/** A message a person can act on, for one validation issue. Messages written into a schema are kept. */
+export function friendlyIssue(issue:Issue):string{
+  if(issue.code==='custom'||!/^(Too (small|big)|Invalid)/.test(issue.message))return issue.message;
+  const n=(v:number|bigint|undefined)=>Number(v);
+  switch(issue.code){
+    case 'too_small':return issue.origin==='string'?(n(issue.minimum)<=1?'This field is required.':`Use at least ${n(issue.minimum)} characters.`):issue.origin==='array'?(n(issue.minimum)<=1?'Select at least one.':`Select at least ${n(issue.minimum)}.`):`Enter ${n(issue.minimum)} or more.`;
+    case 'too_big':return issue.origin==='string'?`Use at most ${n(issue.maximum)} characters.`:issue.origin==='array'?`Select at most ${n(issue.maximum)}.`:`Enter ${n(issue.maximum)} or less.`;
+    case 'invalid_format':return formats[issue.format??'']??'Check the format of this value.';
+    case 'invalid_value':return 'Choose one of the options.';
+    case 'invalid_type':return 'This field is required.';
+    default:return 'Check this value.';
+  }
+}
+/** The first message for each field, keyed by the field's form name, so forms can show it beside the field. */
+export function fieldMessages(error:ZodError){const out:Record<string,string>={};for(const issue of error.issues){const key=issue.path.length?String(issue.path[0]):'';if(key&&!(key in out))out[key]=friendlyIssue(issue as Issue)}return out}
+
 function dbCode(error:unknown){return typeof error==='object'&&error!==null&&'code' in error&&typeof error.code==='string'?error.code:undefined}
 
 export function failure(error:unknown){
-  if(error instanceof ZodError)return NextResponse.json({error:'Check the highlighted fields.',issues:error.flatten()},{status:400});
+  if(error instanceof ZodError)return NextResponse.json({error:'Check the highlighted fields.',fields:fieldMessages(error),issues:error.flatten()},{status:400});
   const message=typeof error==='object'&&error!==null&&'message' in error&&typeof error.message==='string'?error.message:'';
   if(message==='UNCONFIGURED')return NextResponse.json({error:'Database connection is not configured. Follow README setup before saving.'},{status:503});
   if(message==='UNAUTHENTICATED')return NextResponse.json({error:'Please sign in to continue.'},{status:401});

@@ -3,11 +3,12 @@ import {notFound} from 'next/navigation';
 import {AlertTriangle} from 'lucide-react';
 import {workspace,RecordRow} from '@/lib/workspace';
 import {SectionHeading,Badge,DateLabel} from '@/components/ui';
-import {ActionForm,Field,SimpleAction} from '@/components/forms';
+import {ActionForm,Field,PairSelect,SimpleAction} from '@/components/forms';
 import {EvidenceManager,EvidenceViewer} from '@/components/evidence';
 import {loadEvidenceLimits,loadRecordEvidence} from '@/lib/evidence/load';
 import {evidenceState} from '@/lib/evidence/formats';
 
+type Verifier={organisation_id:string;organisation_name:string;verifier_id:string;verifier_name:string};
 type Request={id:string;status:string;created_at:string;evidence_ids:string[];assigned_to:string|null;record_revision:number};
 
 export default async function RecordDetail({params}:{params:Promise<{id:string}>}){
@@ -15,14 +16,17 @@ export default async function RecordDetail({params}:{params:Promise<{id:string}>
   const {data}=await w.db!.from('journey_records').select('*').eq('id',id).single();if(!data)notFound();
   const r=data as RecordRow&{revision:number;reassessment_required:boolean;user_id:string};
   const owner=r.user_id===w.user!.id;
-  const [{rows,reviews},{data:history},{data:linked},limits,{data:requests},{data:skillList}]=await Promise.all([
+  const [{rows,reviews},{data:history},{data:linked},limits,{data:requests},{data:skillList},{data:verifierRows}]=await Promise.all([
     loadRecordEvidence(w.db!,id),
     w.db!.from('record_revisions').select('id,revision,created_at').eq('record_id',id).order('revision',{ascending:false}),
     w.db!.from('record_skills').select('skills(name)').eq('record_id',id),
     loadEvidenceLimits(w.db!),
     w.db!.from('verification_requests').select('id,status,created_at,evidence_ids,assigned_to,record_revision').eq('record_id',id).order('created_at',{ascending:false}).limit(20),
     owner?w.db!.from('skills').select('id,name').order('name'):Promise.resolve({data:[] as {id:string;name:string}[]}),
+    owner?w.db!.rpc('verifier_directory'):Promise.resolve({data:[] as Verifier[]}),
   ]);
+  const verifiers=((verifierRows??[]) as Verifier[]).map(v=>({value:`${v.organisation_id}|${v.verifier_id}`,label:v.verifier_name||'Unnamed verifier',group:v.organisation_name}));
+  const reviewed=['Verified','Rejected','Pending verification'].includes(r.status);
   const reqs=(requests??[]) as Request[];
   const open=reqs.find(q=>['pending','more_information'].includes(q.status));
   const assignedToMe=reqs.find(q=>q.assigned_to===w.user!.id&&q.status!=='cancelled');
@@ -50,15 +54,15 @@ export default async function RecordDetail({params}:{params:Promise<{id:string}>
         <h2>Revision history</h2><p>Current revision: {r.revision}. {history?.length||0} prior revisions retained. Changing reviewed content requires a new verification.</p>
         {owner&&<div className="toolbar"><SimpleAction payload={{action:'archive',id}} label="Archive record" confirm="Archive this record? Historical decisions and revisions will be retained."/></div>}
       </article>
-      {owner&&<div style={{marginTop:22}}><ActionForm endpoint={`/api/records/${id}`} method="PATCH" label="Save changes"><h2>Edit record</h2><Field label="Title" name="title" defaultValue={r.title}/><input type="hidden" name="category" value={r.category}/><input type="hidden" name="start_date" value={r.start_date}/><input type="hidden" name="end_date" value={r.end_date||''}/><input type="hidden" name="organisation_name" value={r.organisation_name}/><input type="hidden" name="visibility" value={r.visibility}/><Field label="Description" name="description" type="textarea" defaultValue={r.description}/><Field label="Your contribution" name="contribution" type="textarea" defaultValue={r.contribution}/><p className="muted" style={{fontSize:11}}>Changing the description or contribution creates a new revision and cancels any open review. Evidence stays attached.</p></ActionForm></div>}
+      {owner&&<div style={{marginTop:22}}><ActionForm endpoint={`/api/records/${id}`} method="PATCH" label="Save changes"><h2>Edit record</h2><Field label="Title" name="title" defaultValue={r.title}/><input type="hidden" name="category" value={r.category}/><input type="hidden" name="start_date" value={r.start_date}/><input type="hidden" name="end_date" value={r.end_date||''}/><input type="hidden" name="organisation_name" value={r.organisation_name}/><input type="hidden" name="visibility" value={r.visibility}/><Field label="Description" name="description" type="textarea" defaultValue={r.description}/><Field label="Your contribution" name="contribution" type="textarea" defaultValue={r.contribution}/>{reviewed?<><p className="form-warning" role="note"><AlertTriangle size={14}/> This record is <strong>{r.status}</strong>. Changing the title, description or contribution creates a new revision: {r.status==='Pending verification'?'the open review is cancelled':`it will no longer show as ${r.status}`} and needs a new review. Evidence stays attached.</p><label className="checkbox-field"><input type="checkbox" name="acknowledge_review_loss"/>I understand{r.status==='Pending verification'?' the open review will be cancelled':` this removes the ${r.status} status`} if I change the content</label></>:<p className="muted" style={{fontSize:11}}>Changing the description or contribution creates a new revision and cancels any open review. Evidence stays attached.</p>}</ActionForm></div>}
     </div>
     {owner&&<aside>
-      <ActionForm action={{action:'verify',rid:id}} label="Request verification">
+      {open?<div className="panel"><div className="panel-header"><h2>Review in progress</h2></div><div className="panel-body"><p className="muted" style={{fontSize:12}}>A verifier is reviewing revision {open.record_revision}, requested <DateLabel date={open.created_at}/>. You can request another review once they decide.</p></div></div>:<ActionForm action={{action:'verify',rid:id}} label="Request verification">
         <h2>Ask a trusted source</h2>
-        <p className="muted" style={{fontSize:11,marginBottom:12}}>Use the organisation and assigned verifier IDs supplied by an authorised partner. The assigned verifier sees this claim and the evidence that has passed its checks.</p>
+        <p className="muted" style={{fontSize:11,marginBottom:12}}>Choose someone at a verified organisation who can confirm this work. They see this claim and the evidence that has passed its checks.</p>
         <p className="muted" style={{fontSize:11,marginBottom:20}}>{ready} evidence item{ready===1?'':'s'} ready for review{unready?` · ${unready} still uploading, being checked, or needing attention (finish or remove ${unready===1?'it':'them'} first)`:''}.</p>
-        <Field label="Organisation ID" name="org"/><Field label="Assigned verifier ID" name="verifier"/>
-      </ActionForm>
+        <PairSelect label="Verifier" names={['org','verifier']} options={verifiers} placeholder="Choose an organisation and verifier…" help="Grouped by organisation." empty="No verified organisation has a verifier yet. Ask your institution or employer to register on PROVEN."/>
+      </ActionForm>}
       {reqs.length>0&&<div className="panel" style={{marginTop:22}}><div className="panel-header"><h2>Review history</h2></div><div className="panel-body">{reqs.map(q=><p key={q.id} style={{fontSize:12,marginBottom:10}}><strong>{q.status.replace('_',' ')}</strong> · <DateLabel date={q.created_at}/> · revision {q.record_revision} · {q.evidence_ids.length} evidence item(s) at request</p>)}<Link className="text-link" href="/workspace/verification">Decisions and feedback ↗</Link></div></div>}
       <div style={{marginTop:22}}><ActionForm endpoint={`/api/records/${id}/skills`} label="Link skill"><h2>Connect a skill</h2><label className="field">Skill<select name="skill_id">{skillList?.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><p className="muted" style={{fontSize:10}}>Linking a skill does not establish assessed competency.</p></ActionForm></div>
     </aside>}
