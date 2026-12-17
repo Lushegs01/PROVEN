@@ -6,7 +6,7 @@ const description='We are hiring a Junior Data Analyst to join our analytics tea
 
 test('PROVEN Fit is in the workspace navigation on desktop and in the mobile menu',async({page},testInfo)=>{
   await page.goto('/workspace');
-  if(testInfo.project.name==='mobile')await page.getByRole('button',{name:'Open menu'}).click();
+  if(testInfo.project.name==='mobile')await page.getByRole('navigation',{name:'Quick navigation'}).getByRole('button',{name:'More'}).click();
   const nav=page.getByRole('navigation',{name:'Workspace'});
   await nav.getByRole('link',{name:'PROVEN Fit'}).click();
   await expect(page).toHaveURL(/\/workspace\/fit$/);
