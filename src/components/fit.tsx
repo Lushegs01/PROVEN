@@ -54,7 +54,7 @@ export function FitAnalyser({initialUrl='',initialDescription='',initialTitle=''
   const tooShort=manual&&description.trim().length<MIN_MANUAL;
   return <form className="form fit-form" onSubmit={run} aria-busy={busy||undefined}>
     {!correction&&<label className="field fit-url-field" htmlFor={`${ids}-url`}>Paste a job posting link
-      <span className="fit-url-input"><Link2 size={17} aria-hidden="true"/><input id={`${ids}-url`} name="url" type="url" inputMode="url" autoComplete="url" required maxLength={2048} placeholder="https://company.com/careers/software-engineer-intern" value={url} onChange={e=>{setUrl(e.target.value);if(failure){setFailure(null);setManual(false)}}} disabled={busy}/></span>
+      <span className="fit-url-input"><Link2 size={17} aria-hidden="true"/><input id={`${ids}-url`} name="url" type="url" inputMode="url" autoComplete="url" required maxLength={2048} placeholder="https://company.com/careers/software-engineer-intern" value={url} onChange={e=>{setUrl(e.target.value);setError('');if(failure){setFailure(null);setManual(false)}}} onInvalid={e=>{e.preventDefault();setError(e.currentTarget.validity.valueMissing?'Paste the link to the job posting.':'Enter the full link, starting with https://.')}} aria-invalid={error&&!busy?true:undefined} disabled={busy}/></span>
     </label>}
     {!correction&&!manual&&<p className="muted fit-help">Paste a public job posting URL. PROVEN will retrieve the available job description and compare its requirements with your Professional Passport.</p>}
     {failure&&<div className="form-error" role="alert"><strong>PROVEN could not access the job description.</strong><span>{failure.message} You can paste the description below instead; the original link is kept with your report.</span></div>}

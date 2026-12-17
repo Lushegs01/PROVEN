@@ -153,6 +153,8 @@ export const geminiComplete:Complete=async({system,user})=>{
   const log=(extra:Record<string,unknown>)=>console.info('[fit] gemini',{model,thinking,status:res.status,ms:Date.now()-started,...extra});
   if(!res.ok){const detail=await res.clone().text().catch(()=>'');log(geminiError(detail))}
   if(res.status===401||res.status===403)throw new AiUnavailableError('unconfigured','The analysis service rejected PROVEN’s credentials.');
+  // Gemini answers an invalid or expired key with 400 INVALID_ARGUMENT ("API key not valid"), not 401.
+  if(res.status===400){const {errorMessage}=geminiError(await res.clone().text().catch(()=>''));if(errorMessage&&/api key/i.test(errorMessage))throw new AiUnavailableError('unconfigured','The analysis service rejected PROVEN’s credentials.')}
   if(res.status===429)throw new AiUnavailableError('provider','The analysis service’s usage limit has been reached for now.');
   if(res.status===404)throw new AiUnavailableError('unconfigured','The configured analysis model was not found. Check PROVEN_AI_MODEL.');
   if(TRANSIENT.has(res.status))throw new AiUnavailableError('provider','The analysis service is busy right now.');

@@ -54,7 +54,7 @@
 /* ---------- Top bar ---------- */
 .app-shell .app-header { position: sticky; top: 0; z-index: 15; height: 66px; padding: 0 36px; background: rgb(246 247 251 / 72%); backdrop-filter: blur(18px) saturate(1.5); border-color: rgb(233 235 242 / 80%); }
 .crumb-current { display: inline-block; animation: crumb-in 420ms var(--ease-out) both; }
-.app-shell .bell::after { content: ''; position: absolute; top: 8px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 2px var(--surface); }
+.app-shell .bell.has-unread::after { content: ''; position: absolute; top: 8px; right: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 2px var(--surface); }
 .app-shell .bell:hover svg { animation: bell-ring 700ms var(--ease-out); transform-origin: 50% 10%; }
 
 /* ---------- Overview: feature card ---------- */

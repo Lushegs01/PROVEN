@@ -81,6 +81,7 @@ describe('Gemini adapter',()=>{
     [{status:403,body:{}},'unconfigured',/credentials/],
     [{status:500,body:{}},'provider',/busy/],
     [{status:400,body:{}},'provider',/unavailable/],
+    [{status:400,body:{error:{code:400,status:'INVALID_ARGUMENT',message:'API key not valid. Please pass a valid API key.'}}},'unconfigured',/credentials/],
     [{status:404,body:{error:{code:404,status:'NOT_FOUND'}}},'unconfigured',/PROVEN_AI_MODEL/],
     [{status:200,body:{promptFeedback:{blockReason:'SAFETY'}}},'refused',/declined/],
     [ok(JSON.stringify(output),{finishReason:'SAFETY'}),'refused',/declined/],

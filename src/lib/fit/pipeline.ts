@@ -83,7 +83,7 @@ export async function runAnalysis(input:AnalyseInput,ctx:{db:SupabaseClient;user
   emit({type:'stage',stage:'extracting'});
   let parsed;
   try{parsed=await deps.parse(job)}catch(e){
-    if(e instanceof AiUnavailableError)return emit({type:'error',code:e.reason==='not_a_job'?'not_a_job':'ai_unavailable',message:e.reason==='not_a_job'?'This doesn’t appear to be a job posting. Check the link, or paste the job description instead.':`${e.message} Your link is kept; please try again shortly.`});
+    if(e instanceof AiUnavailableError)return emit({type:'error',code:e.reason==='not_a_job'?'not_a_job':'ai_unavailable',message:e.reason==='not_a_job'?'This doesn’t appear to be a job posting. Check the link, or paste the job description instead.':e.reason==='unconfigured'?`${e.message} This is a setup problem on PROVEN’s side, not with your link; retrying won’t help until an administrator fixes it.`:e.reason==='refused'?`${e.message} Paste the job description instead.`:`${e.message} Your link is kept; please try again shortly.`});
     throw e;
   }
   const {requirements,dropped}=normalizeRequirements(parsed.raw,job.description);

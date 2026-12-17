@@ -4,6 +4,8 @@ export const workspaceLinks=[['Overview','/workspace',LayoutDashboard],['Profess
 /** Workspace pages reached outside the main sidebar list, so the top-bar breadcrumb can still name them. */
 export const otherWorkspacePages=[['Settings & privacy','/workspace/settings'],['Notifications','/workspace/notifications'],['Shortlists','/workspace/shortlists'],['Interviews','/workspace/interviews'],['Candidate','/workspace/candidate'],['Employer & recruitment','/workspace/employer'],['Verification & issuance','/workspace/console'],['Assessment provider','/workspace/assessor'],['Platform administration','/workspace/admin']] as const;
 /** Breadcrumb label for a workspace path. */
-export function workspacePageTitle(pathname:string){if(pathname==='/workspace')return 'Overview';const match=[...workspaceLinks.slice(1),...otherWorkspacePages].find(([,href])=>pathname===href||pathname.startsWith(href+'/'));return match?match[0]:'Workspace'}
+export function workspacePageTitle(pathname:string){if(pathname==='/workspace')return 'Overview';
+// A record page is reached from your own journey or from a candidate's profile, so name it neutrally.
+if(/^\/workspace\/journey\/[0-9a-f-]{36}$/.test(pathname))return 'Journey record';const match=[...workspaceLinks.slice(1),...otherWorkspacePages].find(([,href])=>pathname===href||pathname.startsWith(href+'/'));return match?match[0]:'Workspace'}
 /** Bottom tab bar on phones: the five most-used destinations. The full list stays in the menu. */
 export const tabbarLinks=[['Home','/workspace',LayoutDashboard],['Journey','/workspace/journey',Waypoints],['Verification','/workspace/verification',ShieldCheck],['Opportunities','/workspace/opportunities',BriefcaseBusiness],['Settings','/workspace/settings',Settings]] as const;
