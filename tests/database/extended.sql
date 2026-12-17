@@ -29,7 +29,7 @@ select create_share(array['d0000000-0000-4000-8000-000000000001']::uuid[],now()+
 select revoke_share((select id from share_links limit 1));
 reset role;
 select test_assert((select count(*)=1 from background_jobs where deduplication_key='scan:'||:'upload_id'),'repeated upload completion creates only one scan job');
-select test_assert((select bool_and(event_hash=encode(digest(previous_hash||(to_jsonb(a)-'event_hash'-'previous_hash')::text,'sha256'),'hex')) from audit_events a),'audit hashes match canonical event data');
+select test_assert((select bool_and(event_hash=encode(extensions.digest(previous_hash||(to_jsonb(a)-'event_hash'-'previous_hash')::text,'sha256'),'hex')) from audit_events a),'audit hashes match canonical event data');
 create function public.test_revoked_token(token text) returns void language plpgsql as $$ begin begin perform read_share(token); raise exception 'FAIL: revoked token returned data'; exception when raise_exception then if sqlerrm='Share unavailable or expired' then raise notice 'PASS: exact revoked bearer token is rejected'; else raise; end if; end; end $$;
 select test_revoked_token(:'share_token');
 rollback;
