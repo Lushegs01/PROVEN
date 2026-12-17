@@ -3,7 +3,7 @@ import {useState,useEffect,ViewTransition} from 'react';
 import Link from 'next/link';
 import {usePathname} from 'next/navigation';
 import {ShieldCheck,Settings,Bell,ChevronRight,Menu,X,ArrowUpRight,LogOut,Building2} from 'lucide-react';
-import {Logo} from './ui';
+import {Logo,Avatar} from './ui';
 import {workspaceLinks as links,workspacePageTitle,tabbarLinks} from './workspace-nav';
 
 /**
@@ -11,9 +11,8 @@ import {workspaceLinks as links,workspacePageTitle,tabbarLinks} from './workspac
  * position and the browser glides it across (see .pill-morph in globals.css).
  */
 function Pill({name,className}:{name:string;className:string}){return <ViewTransition name={name} share="pill-morph" default="none"><span className={className} aria-hidden="true"/></ViewTransition>}
-const initials=(name:string)=>name.split(' ').map(n=>n[0]).slice(0,2).join('');
 
-export function Shell({children,name,demo,roles,unread=0}:{children:React.ReactNode;name:string;demo:boolean;roles:string[];unread?:number}){
+export function Shell({children,name,demo,roles,unread=0,userId=null,avatarPath=null}:{children:React.ReactNode;name:string;demo:boolean;roles:string[];unread?:number;userId?:string|null;avatarPath?:string|null}){
   const pathname=usePathname();
   const [open,setOpen]=useState(false);
   const [offline,setOffline]=useState(false);
@@ -41,14 +40,14 @@ export function Shell({children,name,demo,roles,unread=0}:{children:React.ReactN
       <div className="sidebar-bottom">
         <div className="sidebar-help"><strong>Your next chapter starts here.</strong><p>Small steps today. A stronger professional story tomorrow.</p><Link prefetch={false} href="/workspace/journey/new">Add to your journey <ArrowUpRight size={11}/></Link></div>
         <Link prefetch={false} href="/workspace/settings" className={`nav-link ${settingsOn?'active':''}`} aria-current={settingsOn?'page':undefined} style={{marginTop:12}} onClick={()=>setOpen(false)}>{settingsOn&&<Pill name="nav-pill" className="nav-pill"/>}<Settings size={16}/>Settings & privacy</Link>
-        <div className="account-block"><span className="avatar">{initials(name)}</span><div><strong>{name}</strong><small>{demo?'Illustrative workspace':'Personal workspace'}</small></div>{!demo&&<button className="icon-button" aria-label="Sign out" onClick={async()=>{const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'logout'})});if(r.ok)location.href='/login'}}><LogOut size={14}/></button>}</div>
+        <div className="account-block"><Avatar id={userId} name={name} path={avatarPath}/><div><strong>{name}</strong><small>{demo?'Illustrative workspace':'Personal workspace'}</small></div>{!demo&&<button className="icon-button" aria-label="Sign out" onClick={async()=>{const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'logout'})});if(r.ok)location.href='/login'}}><LogOut size={14}/></button>}</div>
       </div>
     </aside>
     <div className={`scrim ${open?'open':''}`} onClick={()=>setOpen(false)} aria-hidden="true"/>
     <div className="app-body">
       <header className="app-header">
         <div className="breadcrumb"><button className="icon-button mobile-menu" aria-label="Open menu" onClick={()=>setOpen(true)}><Menu size={19}/></button><span>My workspace</span><ChevronRight size={12}/><span key={current} className="crumb-current">{current}</span></div>
-        <div>{demo&&<span className="mode-pill">ILLUSTRATIVE PREVIEW</span>}<Link prefetch={false} className={`icon-button bell ${unread?'has-unread':''}`} href="/workspace/notifications" aria-label={unread?`Notifications, ${unread} unread`:'Notifications'}><Bell size={17}/></Link><Link prefetch={false} className="avatar" href="/workspace/profile" aria-label="Your profile">{initials(name)}</Link></div>
+        <div>{demo&&<span className="mode-pill">ILLUSTRATIVE PREVIEW</span>}<Link prefetch={false} className={`icon-button bell ${unread?'has-unread':''}`} href="/workspace/notifications" aria-label={unread?`Notifications, ${unread} unread`:'Notifications'}><Bell size={17}/></Link><Link prefetch={false} className="avatar-link" href="/workspace/profile" aria-label="Your profile"><Avatar id={userId} name={name} path={avatarPath}/></Link></div>
       </header>
       <main id="main" className="workspace-content">
         {demo&&<div className="notice"><ShieldCheck size={15}/><span>This is an illustrative workspace. No demonstration achievement is independently verified. Connect Supabase to create and save your own identity. <Link prefetch={false} href="/register">Create an account ↗</Link></span></div>}
