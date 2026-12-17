@@ -13,7 +13,7 @@ import {workspaceLinks as links,workspacePageTitle,tabbarLinks} from './workspac
 function Pill({name,className}:{name:string;className:string}){return <ViewTransition name={name} share="pill-morph" default="none"><span className={className} aria-hidden="true"/></ViewTransition>}
 const initials=(name:string)=>name.split(' ').map(n=>n[0]).slice(0,2).join('');
 
-export function Shell({children,name,demo,roles}:{children:React.ReactNode;name:string;demo:boolean;roles:string[]}){
+export function Shell({children,name,demo,roles,unread=0}:{children:React.ReactNode;name:string;demo:boolean;roles:string[];unread?:number}){
   const pathname=usePathname();
   const [open,setOpen]=useState(false);
   const [offline,setOffline]=useState(false);
@@ -48,7 +48,7 @@ export function Shell({children,name,demo,roles}:{children:React.ReactNode;name:
     <div className="app-body">
       <header className="app-header">
         <div className="breadcrumb"><button className="icon-button mobile-menu" aria-label="Open menu" onClick={()=>setOpen(true)}><Menu size={19}/></button><span>My workspace</span><ChevronRight size={12}/><span key={current} className="crumb-current">{current}</span></div>
-        <div>{demo&&<span className="mode-pill">ILLUSTRATIVE PREVIEW</span>}<Link prefetch={false} className="icon-button bell" href="/workspace/notifications" aria-label="Notifications"><Bell size={17}/></Link><Link prefetch={false} className="avatar" href="/workspace/profile" aria-label="Your profile">{initials(name)}</Link></div>
+        <div>{demo&&<span className="mode-pill">ILLUSTRATIVE PREVIEW</span>}<Link prefetch={false} className={`icon-button bell ${unread?'has-unread':''}`} href="/workspace/notifications" aria-label={unread?`Notifications, ${unread} unread`:'Notifications'}><Bell size={17}/></Link><Link prefetch={false} className="avatar" href="/workspace/profile" aria-label="Your profile">{initials(name)}</Link></div>
       </header>
       <main id="main" className="workspace-content">
         {demo&&<div className="notice"><ShieldCheck size={15}/><span>This is an illustrative workspace. No demonstration achievement is independently verified. Connect Supabase to create and save your own identity. <Link prefetch={false} href="/register">Create an account ↗</Link></span></div>}

@@ -7,7 +7,7 @@ const roles:[string,string][]=[['recruiter','Recruiter'],['institution_admin','I
 
 export default async function Admin(){
   const w=await workspace();
-  if(!w.demo&&!w.roles.includes('platform_admin'))return <Empty title="Controlled administrator access required" description="Platform administration is not accessible through student, employer or moderator permissions."/>;
+  if(!w.demo&&!w.roles.includes('platform_admin'))return <><SectionHeading title="Platform administration"/><Empty title="Controlled administrator access required" description="Platform administration is not accessible through student, employer or moderator permissions."/></>;
   // The directory only answers MFA-verified administrators (platform_privileged), so say why it is empty otherwise.
   const [{data:level},{data:rows}]=w.db?await Promise.all([w.db.auth.mfa.getAuthenticatorAssuranceLevel(),w.db.rpc('admin_organisations')]):[{data:null},{data:[]}];
   const verified=w.demo||level?.currentLevel==='aal2';

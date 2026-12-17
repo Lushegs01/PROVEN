@@ -12,7 +12,7 @@ const verdictText:Record<string,string>={approved:'Claim approved',rejected:'Cla
 /** The assigned verifier's view of one request: the claim, its evidence (with per-item review), history and the decision form. */
 export default async function ReviewRequest({params}:{params:Promise<{id:string}>}){
   const {id}=await params;const w=await workspace();if(w.demo)notFound();
-  if(!w.roles.includes('verifier'))return <Empty title="Verifier access required" description="Only the verifier assigned to a request can open it."/>;
+  if(!w.roles.includes('verifier'))return <><SectionHeading title="Review a claim"/><Empty title="Verifier access required" description="Only the verifier assigned to a request can open it."/></>;
   const {data:request}=await w.db!.from('verification_requests').select('id,record_id,status,created_at,record_revision,evidence_ids,assigned_to,organisation_id,journey_records(title,category,description,contribution,start_date,end_date,organisation_name,status,revision,reassessment_required)').eq('id',id).maybeSingle();
   if(!request||request.assigned_to!==w.user!.id)notFound();
   const record=request.journey_records as unknown as {title:string;category:string;description:string;contribution:string;start_date:string;end_date:string|null;organisation_name:string;status:string;revision:number;reassessment_required:boolean};

@@ -7,7 +7,7 @@ const titleOf=(s:Submission)=>`${s.assessment_versions?.assessments?.title??'Ass
 
 export default async function Assessor(){
   const w=await workspace();
-  if(!w.demo&&!w.roles.includes('assessor'))return <Empty title="Assessor authority required" description="Only authorised provider memberships can create assessments or evaluate assigned submissions."/>;
+  if(!w.demo&&!w.roles.includes('assessor'))return <><SectionHeading title="Assessment provider"/><Empty title="Assessor authority required" description="Only authorised provider memberships can create assessments or evaluate assigned submissions."/></>;
   const select='id,submission_url,notes,created_at,assigned_to,user_id,assessment_versions(version,assessments(title,organisation_id))';
   const [mine,unassigned,memberships]=w.demo?[[],[],[]]:await Promise.all([
     w.db!.from('assessment_submissions').select(select).eq('assigned_to',w.user!.id).order('created_at').limit(50).then(r=>(r.data??[]) as unknown as Submission[]),
