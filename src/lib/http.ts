@@ -30,6 +30,37 @@ const appErrors:Record<string,{status:number;error:string}>={
   'Organisation unavailable':{status:404,error:'That organisation was not found.'},
   'Assessor assignment not authorised':{status:403,error:'Choose an assessor from your organisation who did not make the submission.'},
   'Issuance not authorised':{status:403,error:'You are not authorised to issue this credential.'},
+  'Invalid credential binding':{status:409,error:'This credential no longer matches its approved claim. Request a new review before issuing.'},
+  'Issuance not authorised for approved claim':{status:403,error:'Only a credential issuer of the organisation that approved this claim can issue it.'},
+  'Credential status change not authorised':{status:403,error:'Only the issuing organisation can change this credential. Revoked credentials cannot be restored.'},
+  'Share unavailable or expired':{status:404,error:'This share link has expired or was revoked.'},
+  'Share unavailable':{status:404,error:'This share link has expired or was revoked.'},
+  'Invalid sharing scope or expiry':{status:400,error:'Choose at least one of your records and an expiry date in the future.'},
+  'Cannot share another person':{status:403,error:'You can only share your own records.'},
+  'Withdrawal not permitted':{status:409,error:'This application can no longer be withdrawn.'},
+  'Transition not authorised':{status:403,error:'This application can’t be moved: it is already closed, or you are not a recruiter for this opportunity.'},
+  'Interview unavailable':{status:404,error:'That interview was not found.'},
+  'Interview response closed':{status:409,error:'This interview can no longer be answered: its time has passed or the application moved on.'},
+  'Invalid interview response':{status:400,error:'Choose accept or decline, with a note of up to 1,000 characters.'},
+  'Invalid stage transition':{status:409,error:'An application can’t move to that stage from its current stage. Choose one of the listed next steps.'},
+  'Rationale required':{status:400,error:'Add a reason of at least 10 characters.'},
+  'Feedback required':{status:400,error:'Add feedback of at least 10 characters.'},
+  'A meaningful cover note is required':{status:400,error:'Write a cover note of at least 20 characters.'},
+  'Future time and location required':{status:400,error:'Choose an interview time in the future and add a location or meeting link.'},
+  'Opportunity not accepting applications':{status:409,error:'This opportunity is closed or past its deadline.'},
+  'Application unavailable':{status:404,error:'That application was not found.'},
+  'Request unavailable':{status:404,error:'That request was not found.'},
+  'Assessment not assigned to you':{status:403,error:'Only the assessor assigned to this submission can evaluate it.'},
+  'Assessment creation not authorised or invalid':{status:400,error:'Check the title (at least 3 characters), the instructions (at least 20) and the rubric, then retry.'},
+  'Organisation metrics not authorised':{status:403,error:'Only staff of a verified organisation can view its figures.'},
+  'Basic evidence storage limit is 100 MB':{status:409,error:'Your evidence storage is full (100 MB). Remove attachments you no longer need, then retry.'},
+  'Evidence identity is immutable':{status:400,error:'An attachment’s file can’t be changed. Remove it and add the new file instead.'},
+  'Authentication required':{status:401,error:'Please sign in to continue.'},
+  'Invalid requirement set':{status:400,error:'Add the opportunity’s requirements before running an analysis.'},
+  'Reanalysis source unavailable':{status:404,error:'The original analysis is no longer available. Start a new one.'},
+  'MFA administrator and reason required':{status:403,error:'Verify your authenticator in Settings & privacy and give a reason, then retry.'},
+  'Enrollment unavailable':{status:503,error:'Authenticator setup is unavailable right now. Retry in a minute.'},
+  'Verification failed':{status:400,error:'That code is incorrect or expired. Enter the current code from your authenticator app.'},
   'Daily analysis limit reached':{status:429,error:'You’ve reached today’s limit of 40 analyses. Try again tomorrow.'},
 };
 // PostgREST / PostgreSQL error codes. Row-level security denials and missing rows look the same to
@@ -38,6 +69,30 @@ const dbCodes:Record<string,{status:number;error:string}>={
   '42501':{status:403,error:'You do not have permission to perform this action.'},
   PGRST116:{status:404,error:'The record was not found or is not available to you.'},
   '23505':{status:409,error:'This already exists.'},
+  '23514':{status:400,error:'One of the values is outside what is allowed. Check the form, then retry.'},
+  // Supabase Auth error codes.
+  user_already_exists:{status:409,error:'This email can’t be used for a new account. If it’s yours, log in or reset your password.'},
+  email_exists:{status:409,error:'This email can’t be used for a new account. If it’s yours, log in or reset your password.'},
+  weak_password:{status:400,error:'Choose a stronger password: at least 12 characters that are hard to guess.'},
+  same_password:{status:400,error:'Choose a password different from your current one.'},
+  email_address_invalid:{status:400,error:'Enter a valid email address.'},
+  over_email_send_rate_limit:{status:429,error:'Too many emails were sent to this address. Wait a few minutes, then retry.'},
+  over_request_rate_limit:{status:429,error:'Too many requests. Wait a minute, then retry.'},
+  mfa_verification_failed:{status:400,error:'That code is incorrect or expired. Enter the current code from your authenticator app.'},
+  mfa_challenge_expired:{status:400,error:'That code expired. Enter the current code from your authenticator app.'},
+  mfa_factor_not_found:{status:404,error:'That authenticator was not found. Set it up again.'},
+  mfa_factor_name_conflict:{status:409,error:'An authenticator setup is already in progress. Reload the page and finish or restart it.'},
+  signup_disabled:{status:403,error:'New sign-ups are closed at the moment.'},
+  session_not_found:{status:401,error:'Your session ended. Sign in again.'},
+  reauthentication_needed:{status:401,error:'Sign in again to change your password.'},
+};
+// Unique constraints, so a duplicate says what already exists.
+const duplicates:Record<string,string>={
+  one_pending_request:'A review is already open for this record. Wait for the verifier’s decision.',
+  applications_opportunity_id_user_id_key:'You have already applied to this opportunity.',
+  shortlists_organisation_id_user_id_key:'This person is already on your organisation’s shortlist.',
+  memberships_user_id_organisation_id_role_key:'This person already has that role in the organisation.',
+  assessment_results_submission_id_key:'This submission has already been evaluated.',
 };
 
 type Issue=ZodError['issues'][number]&{origin?:string;format?:string;minimum?:number|bigint;maximum?:number|bigint};
@@ -66,6 +121,8 @@ export function failure(error:unknown){
   if(message==='UNCONFIGURED')return NextResponse.json({error:'Database connection is not configured. Follow README setup before saving.'},{status:503});
   if(message==='UNAUTHENTICATED')return NextResponse.json({error:'Please sign in to continue.'},{status:401});
   if(message==='Rate limit exceeded')return NextResponse.json({error:'Too many requests. Wait a minute, then retry.'},{status:429});
+  const constraint=dbCode(error)==='23505'?/unique constraint "([^"]+)"/.exec(message)?.[1]:undefined;
+  if(constraint&&duplicates[constraint])return NextResponse.json({error:duplicates[constraint]},{status:409});
   const known=appErrors[message]??dbCodes[dbCode(error)??''];
   if(known)return NextResponse.json({error:known.error},{status:known.status});
   console.error(JSON.stringify({event:'request_failed',error_type:error instanceof Error?error.name:'database',code:dbCode(error),timestamp:new Date().toISOString()}));

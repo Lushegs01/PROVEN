@@ -10,7 +10,7 @@ import {categories,profileSchema} from '@/lib/domain';
 import {EvidencePicker,StagedEvidence,useEvidenceQueue,retryable} from './evidence';
 import type {EvidenceLimits} from '@/lib/evidence/formats';
 type Payload=Record<string,unknown>;
-type ApiResult={fields?:Record<string,string>;error?:string;message?:string;data?:unknown;id?:string;upload_url?:string;url?:string};
+type ApiResult={mfa?:boolean;factor_id?:string;fields?:Record<string,string>;error?:string;message?:string;data?:unknown;id?:string;upload_url?:string;url?:string};
 // Hosts and proxies can answer with HTML or plain text (timeouts, gateway errors), so never assume JSON.
 export async function submit(url:string,data:Payload,method='POST'):Promise<ApiResult>{let response:Response;try{response=await fetch(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})}catch{throw new Error('Connection failed. Your form has been preserved; retry when you are online.')}let result:ApiResult={};try{result=await response.json()}catch{/* not JSON */}if(!response.ok)throw new SubmitError(typeof result.error==='string'&&result.error?result.error:`The server could not complete this request (error ${response.status}). Your form has been preserved; please retry.`,result.fields);return result}
 /** A failed request. fields holds a message for each invalid form field, keyed by the field's name. */

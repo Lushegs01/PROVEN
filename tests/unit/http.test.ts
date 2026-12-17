@@ -20,3 +20,9 @@ describe('field messages',()=>{
   it('treats a missing value or empty selection as required',()=>expect(messages(z.object({name:z.string().min(1),records:z.array(z.string()).min(1)}),{name:'',records:[]})).toEqual({name:'This field is required.',records:'Select at least one.'}));
   it('sends the messages with a 400 response',async()=>{const body=await failure(z.object({reason:z.string().min(10)}).safeParse({reason:''}).error).json();expect(body.fields).toEqual({reason:'Use at least 10 characters.'})});
 });
+describe('specific failure messages',()=>{
+  const body=async(e:unknown)=>(await failure(e).json()).error as string;
+  it('names what a duplicate is',async()=>{expect(await body(Object.assign(new Error('duplicate key value violates unique constraint "applications_opportunity_id_user_id_key"'),{code:'23505'}))).toBe('You have already applied to this opportunity.');expect(await body(Object.assign(new Error('duplicate key value violates unique constraint "one_pending_request"'),{code:'23505'}))).toMatch(/review is already open/)});
+  it('explains database workflow refusals',async()=>{expect(await body(Object.assign(new Error('Invalid stage transition'),{code:'P0001'}))).toMatch(/can’t move to that stage/);expect(await body(Object.assign(new Error('Future time and location required'),{code:'P0001'}))).toMatch(/in the future/)});
+  it('explains Supabase Auth errors by code',async()=>{const auth=(code:string)=>Object.assign(new Error('auth'),{name:'AuthApiError',code});expect(await body(auth('mfa_verification_failed'))).toMatch(/code is incorrect/);expect(failure(auth('user_already_exists')).status).toBe(409);expect(await body(auth('weak_password'))).toMatch(/stronger password/)});
+});

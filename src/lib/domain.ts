@@ -8,4 +8,7 @@ export const secureUrl=z.url().refine(v=>{const u=new URL(v);return u.protocol==
 export const applicationStages=['Applied','Under review','Shortlisted','Interview invited','Interview completed','Offered','Hired','Rejected','Withdrawn'] as const;
 export function completion(p:Record<string,unknown>){const keys=['full_name','headline','bio','location'];return Math.round(keys.filter(k=>Boolean(p[k])).length/keys.length*100)}
 export function competency(hasEvidence:boolean,hasAssessment:boolean){return hasAssessment?'Assessment-verified':hasEvidence?'Evidence-supported':'Self-reported'}
-export function canTransition(from:string,to:string,owner=false){if(to==='Withdrawn')return owner&&!['Hired','Rejected','Withdrawn'].includes(from);const allowed:Record<string,string[]>={'Applied':['Under review','Shortlisted','Rejected'],'Under review':['Shortlisted','Rejected'],'Shortlisted':['Interview invited','Rejected'],'Interview invited':['Interview completed','Rejected'],'Interview completed':['Offered','Rejected'],'Offered':['Hired','Rejected']};return allowed[from]?.includes(to)??false}
+const stageFlow:Record<string,string[]>={'Applied':['Under review','Shortlisted','Rejected'],'Under review':['Shortlisted','Rejected'],'Shortlisted':['Interview invited','Rejected'],'Interview invited':['Interview completed','Rejected'],'Interview completed':['Offered','Rejected'],'Offered':['Hired','Rejected']};
+/** The stages a recruiter may move an application to next, mirroring change_application. */
+export function nextStages(from:string):string[]{return stageFlow[from]??[]}
+export function canTransition(from:string,to:string,owner=false){if(to==='Withdrawn')return owner&&!['Hired','Rejected','Withdrawn'].includes(from);return stageFlow[from]?.includes(to)??false}

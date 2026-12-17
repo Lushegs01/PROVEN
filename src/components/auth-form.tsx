@@ -4,6 +4,7 @@ import {useRouter} from 'next/navigation';
 import Link from 'next/link';
 import {Eye,EyeOff,LoaderCircle,LockKeyhole,Mail,UserRound,type LucideIcon} from 'lucide-react';
 import {submit} from './forms';
+import {CodeForm} from './mfa';
 
 export type AuthMode='login'|'register'|'recover'|'password';
 export type OAuthProvider='google'|'apple';
@@ -32,10 +33,17 @@ export function AuthForm({mode,providers=[]}:{mode:AuthMode;providers?:OAuthProv
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const [success,setSuccess]=useState('');
+  const [factor,setFactor]=useState('');
   const fresh=mode!=='login';
   async function oauth(provider:OAuthProvider){setError('');setBusy(true);try{const result=await submit('/api/auth',{action:'oauth',provider});if(!result.url)throw new Error('Sign-in with this provider is unavailable.');window.location.assign(result.url)}catch(e){setError(e instanceof Error?e.message:'Sign-in with this provider is unavailable.');setBusy(false)}}
+  if(factor)return <div className="auth-form">
+    <h2 style={{fontSize:20}}>Enter your authenticator code</h2>
+    <p className="muted" style={{fontSize:13}}>Open your authenticator app and enter the 6-digit code for PROVEN. Administrator, verifier and issuer actions need it.</p>
+    <CodeForm factorId={factor} label="Verify and continue" onVerified={()=>router.push('/workspace')}/>
+    <button type="button" className="text-link" onClick={()=>router.push('/workspace')}>Skip for now</button>
+  </div>;
   return <>
-    <form className="auth-form" onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');setSuccess('');const values:Record<string,unknown>={action:mode};new FormData(e.currentTarget).forEach((v,k)=>{if(k!=='terms')values[k]=v});try{const result=await submit('/api/auth',values);if(mode==='login'){router.push('/workspace');return}if(mode==='password'){router.push('/workspace/settings');return}setSuccess(result.message||'Saved.')}catch(err){setError(err instanceof Error?err.message:'Connection failed. Your form has been preserved.')}finally{setBusy(false)}}}>
+    <form className="auth-form" onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');setSuccess('');const values:Record<string,unknown>={action:mode};new FormData(e.currentTarget).forEach((v,k)=>{if(k!=='terms')values[k]=v});try{const result=await submit('/api/auth',values);if(mode==='login'){if(result.mfa&&result.factor_id){setFactor(result.factor_id);return}router.push('/workspace');return}if(mode==='password'){router.push('/workspace/settings');return}setSuccess(result.message||'Saved.')}catch(err){setError(err instanceof Error?err.message:'Connection failed. Your form has been preserved.')}finally{setBusy(false)}}}>
       {mode==='register'&&<Input label="Full name" name="full_name" icon={UserRound} placeholder="Enter your full name" autoComplete="name" minLength={2} maxLength={120} marked/>}
       {mode!=='password'&&<Input label="Email address" name="email" type="email" icon={Mail} placeholder="Enter your email" autoComplete="email" marked={mode==='register'}/>}
       {mode!=='recover'&&<Input label={mode==='password'?'New password':'Password'} name="password" type="password" icon={LockKeyhole} placeholder={mode==='password'?'Enter a new password':'Enter your password'} autoComplete={fresh?'new-password':'current-password'} minLength={fresh?12:undefined} maxLength={fresh?128:undefined} help={fresh?'Use 12 to 128 characters.':undefined} marked={mode==='register'}/>}

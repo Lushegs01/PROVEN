@@ -48,6 +48,13 @@ export async function POST(request: Request) {
           return NextResponse.json({ error: 'Confirm your email using the link in your inbox, then sign in.' }, { status: 403 });
         }
         checked(result);
+        // Accounts with an authenticator confirm it now, so privileged pages work without a detour to Settings.
+        const { data: level } = await db.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (level?.nextLevel === 'aal2' && level.currentLevel !== 'aal2') {
+          const { data: factors } = await db.auth.mfa.listFactors();
+          const factor = factors?.totp.find(f => f.status === 'verified');
+          if (factor) return NextResponse.json({ ok: true, mfa: true, factor_id: factor.id });
+        }
         break;
       }
       case 'recover':

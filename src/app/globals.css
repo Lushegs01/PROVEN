@@ -550,3 +550,12 @@ body:has(> .public-profile)::before, body:has(> main.empty)::before { content: '
 .not-found > .logo { margin-bottom: 8px }
 .not-found-code { position: absolute; inset: 40px 0 auto; z-index: -1; font-size: 180px !important; font-weight: 700; letter-spacing: -.08em; line-height: 1 !important; color: transparent !important; -webkit-text-stroke: 1px #dfe5f2; margin: 0 !important; max-width: none !important; pointer-events: none }
 .not-found { isolation: isolate }
+.mfa-code { display: grid; gap: 4px; max-width: 280px; margin-bottom: 12px }
+.mfa-code .field { margin-bottom: 8px }
+.mfa-enrol { display: grid; gap: 8px; justify-items: start }
+.mfa-secret { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
+.mfa-secret code { font-size: 14px; letter-spacing: .08em; background: var(--surface-2, #f3f5fb); padding: 6px 10px; border-radius: 8px; word-break: break-all }
+.credential-result dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 12px 0; font-size: 13px }
+.credential-result dt { font-weight: 600 }
+.credential-result dd { margin: 0 }
+.credential-result details summary { cursor: pointer; font-size: 12px }

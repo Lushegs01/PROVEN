@@ -43,6 +43,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000003',true);
 select set_credential_status('50000000-0000-4000-8000-000000000001','Revoked','TEST revocation to validate history retention');
 select test_assert(credential_check('50000000-0000-4000-8000-000000000001')->>'status'='Revoked','independent status query reflects revocation');
+select test_assert(credential_check('50000000-0000-4000-8000-000000000001')->>'issuer_name' is not null,'the public check names the issuing organisation');
 select test_assert((select count(*)=2 from credential_status_history),'issuance and revocation histories remain intact');
 select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
 select create_share(array['30000000-0000-4000-8000-000000000001']::uuid[],now()+interval '1 day') as share_token \gset
