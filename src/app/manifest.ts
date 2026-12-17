@@ -14,7 +14,7 @@ export default function manifest():MetadataRoute.Manifest{
     display:'standalone',
     display_override:['standalone','minimal-ui'],
     orientation:'any',
-    background_color:'#f6f7fb',
+    background_color:'#1d4fe6',
     theme_color:'#2f6bff',
     lang:'en-NG',
     dir:'ltr',

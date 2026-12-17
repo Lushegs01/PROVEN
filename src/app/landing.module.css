@@ -102,8 +102,8 @@
   padding: 0 20px;
   font-size: 14px;
   color: #fff;
-  background: linear-gradient(180deg, #1b2442, var(--ink));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 14%), 0 8px 16px -8px rgb(7 29 61 / 60%);
+  background: var(--gloss);
+  box-shadow: var(--shadow-gloss);
 }
 .btnDark:hover { transform: translateY(-1px); }
 
@@ -235,7 +235,7 @@
   animation: blobDrift 22s var(--ease-in-out) infinite alternate;
 }
 .blobA { width: 46vw; height: 46vw; max-width: 640px; max-height: 640px; left: -8%; top: -12%; background: #9ec2ff; opacity: 0.75; }
-.blobB { width: 40vw; height: 40vw; max-width: 560px; max-height: 560px; right: -6%; top: 4%; background: #c9b6ff; opacity: 0.65; animation-duration: 26s; animation-direction: alternate-reverse; }
+.blobB { width: 40vw; height: 40vw; max-width: 560px; max-height: 560px; right: -6%; top: 4%; background: #b3c8ff; opacity: 0.7; animation-duration: 26s; animation-direction: alternate-reverse; }
 .blobC { width: 34vw; height: 34vw; max-width: 480px; max-height: 480px; left: 34%; top: 28%; background: #a7ecf5; opacity: 0.55; animation-duration: 30s; }
 
 .heroGrid {
@@ -272,7 +272,7 @@
   font-size: 22px;
   font-style: italic;
   line-height: 1;
-  background: linear-gradient(100deg, var(--brand), var(--violet));
+  background: linear-gradient(100deg, var(--brand-strong), var(--brand-bright));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -301,7 +301,7 @@
   padding-right: 0.06em;
   font-weight: 400;
   letter-spacing: -0.03em;
-  background: linear-gradient(100deg, var(--brand) 10%, var(--violet) 55%, var(--cyan) 100%);
+  background: linear-gradient(100deg, var(--brand-strong) 10%, var(--brand) 50%, var(--brand-glow) 100%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -341,7 +341,7 @@
   height: 70%;
   z-index: -1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(47 107 255 / 45%), rgb(139 92 246 / 25%) 60%, transparent);
+  background: radial-gradient(closest-side, rgb(47 107 255 / 45%), rgb(29 79 230 / 25%) 60%, transparent);
   filter: blur(40px);
   animation: glowPulse 6s var(--ease-in-out) infinite alternate;
 }
@@ -404,7 +404,7 @@
 .h2 em,
 .ctaTitle em {
   font-weight: 400;
-  background: linear-gradient(100deg, var(--brand), var(--violet));
+  background: linear-gradient(100deg, var(--brand-strong), var(--brand-bright));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -621,7 +621,7 @@
 
 .bullets { display: grid; gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; font-size: 15px; color: var(--ink-2); }
 .bullets li { position: relative; padding-left: 22px; }
-.bullets li::before { content: ''; position: absolute; left: 2px; top: 0.6em; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+.bullets li::before { content: ''; position: absolute; left: 2px; top: 0.6em; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
 
 /* Verification tiers */
 
@@ -712,7 +712,7 @@
 .ctaBackdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
 .ctaBackdrop::after { content: ''; position: absolute; inset: 0; background: var(--grain); opacity: 0.14; mix-blend-mode: overlay; }
 .ctaBackdrop .blobA { background: #5b8cff; opacity: 0.55; }
-.ctaBackdrop .blobB { background: #8b5cf6; opacity: 0.45; top: 30%; }
+.ctaBackdrop .blobB { background: #1d4fe6; opacity: 0.45; top: 30%; }
 .ctaTitle { max-width: 19ch; margin: 0 auto; font-size: clamp(34px, 5vw, 64px); line-height: 1.04; color: #fff !important; }
 .ctaTitle em { background: linear-gradient(100deg, #b9d2ff, #e2d4ff); -webkit-background-clip: text; background-clip: text; }
 .cta .heroLede { color: rgb(255 255 255 / 70%); animation: none; }

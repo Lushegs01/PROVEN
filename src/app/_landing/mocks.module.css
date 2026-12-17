@@ -287,7 +287,7 @@
 .box { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 5px; border: 1.5px solid #c8d1db; flex-shrink: 0; }
 .boxOn { background: var(--blue); border-color: var(--blue); color: #fff; }
 .linkField { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 6px 0 10px; border: 1px solid var(--line); border-radius: 9px; font-size: 11px; color: var(--muted); }
-.linkField b { margin-left: auto; height: 26px; display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; border-radius: 7px; background: var(--ink); color: #fff; font-weight: 550; font-size: 10.5px; }
+.linkField b { margin-left: auto; height: 26px; display: inline-flex; align-items: center; gap: 5px; padding: 0 10px; border-radius: 7px; background: var(--brand); color: #fff; font-weight: 550; font-size: 10.5px; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chip { height: 28px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 8px; border: 1px solid var(--line); font-size: 11px; color: var(--muted); }
 .chipOn { border-color: var(--blue); color: var(--blue-deep); background: #f3f8fe; font-weight: 600; }
