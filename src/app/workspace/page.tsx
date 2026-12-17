@@ -50,15 +50,17 @@ export default async function Overview({searchParams}:{searchParams:Promise<{jou
   // The overview is a summary: one failing source must not take the whole page down.
   // records() logs the underlying database error, so it stays visible in the server logs.
   const journey=await records().catch(()=>[] as Awaited<ReturnType<typeof records>>);
-  let evidence=0,verified=0,opportunities:{id:string;title:string;location:string;type:string;work_mode:string}[]=[];
-  if(!w.demo){const [e,v,o]=await Promise.all([w.db!.from('evidence').select('id',{head:true,count:'exact'}).eq('user_id',w.user!.id).is('withdrawn_at',null),w.db!.from('journey_records').select('id',{head:true,count:'exact'}).eq('user_id',w.user!.id).eq('status','Verified').is('archived_at',null),w.db!.from('opportunities').select('id,title,location,type,work_mode').eq('status','published').gt('deadline',new Date().toISOString()).limit(3)]);
-    [['evidence',e],['verified records',v],['opportunities',o]].forEach(([name,r])=>{const err=(r as {error:{code?:string;message:string}|null}).error;if(err)console.error(`[workspace] overview ${name} query failed`,{code:err.code,message:err.message})});
-    evidence=e.count||0;verified=v.count||0;opportunities=o.data||[]}
+  // records() is capped at 50, so the alert's counts come from exact database totals, not that list.
+  let evidence=0,verified=0,pending=journey.filter(r=>r.status==='Pending verification').length,unverified=journey.filter(r=>r.status==='Self-reported'||r.status==='Evidence submitted').length,opportunities:{id:string;title:string;location:string;type:string;work_mode:string}[]=[];
+  if(!w.demo){const own=()=>w.db!.from('journey_records').select('id',{head:true,count:'exact'}).eq('user_id',w.user!.id).is('archived_at',null);
+    const [e,v,p,u,o]=await Promise.all([w.db!.from('evidence').select('id',{head:true,count:'exact'}).eq('user_id',w.user!.id).is('withdrawn_at',null),own().eq('status','Verified'),own().eq('status','Pending verification'),own().in('status',['Self-reported','Evidence submitted']),w.db!.from('opportunities').select('id,title,location,type,work_mode').eq('status','published').gt('deadline',new Date().toISOString()).limit(3)]);
+    [['evidence',e],['verified records',v],['pending records',p],['unverified records',u],['opportunities',o]].forEach(([name,r])=>{const err=(r as {error:{code?:string;message:string}|null}).error;if(err)console.error(`[workspace] overview ${name} query failed`,{code:err.code,message:err.message})});
+    evidence=e.count||0;verified=v.count||0;opportunities=o.data||[];
+    // Fall back to the loaded list's counts if a count query failed.
+    if(!p.error)pending=p.count||0;if(!u.error)unverified=u.count||0}
   const pct=w.demo?0:completion(w.profile);
   const stepsLeft=w.demo?checklist.length:checklist.filter(k=>!w.profile[k as keyof typeof w.profile]).length;
   const name=w.demo?'Explore PROVEN':String(w.profile.full_name||'').trim()||'Welcome';
-  const pending=journey.filter(r=>r.status==='Pending verification').length;
-  const unverified=journey.filter(r=>r.status==='Self-reported'||r.status==='Evidence submitted').length;
   const {journey:filter}=await searchParams;
   const active=groups.find(g=>g.key===filter);
   const shown=(active?journey.filter(r=>active.categories.includes(r.category)):journey).slice(0,8);
