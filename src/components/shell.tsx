@@ -5,6 +5,7 @@ import {usePathname} from 'next/navigation';
 import {ShieldCheck,Bell,ChevronRight,X,ArrowUpRight,ArrowLeft,LogOut} from 'lucide-react';
 import {Logo,Avatar} from './ui';
 import {SoftIcon} from './icons';
+import {clearAppData} from './pwa';
 import {workspaceLinks as links,workspacePageTitle,tabbarLinks,workspaceParent} from './workspace-nav';
 
 /**
@@ -45,7 +46,7 @@ export function Shell({children,name,demo,roles,unread=0,userId=null,avatarPath=
       <div className="sidebar-bottom">
         <div className="sidebar-help"><strong>Your next chapter starts here.</strong><p>Small steps today. A stronger professional story tomorrow.</p><Link prefetch={false} href="/workspace/journey/new">Add to your journey <ArrowUpRight size={11}/></Link></div>
         <Link prefetch={false} href="/workspace/settings" className={`nav-link ${settingsOn?'active':''}`} aria-current={settingsOn?'page':undefined} style={{marginTop:12}} onClick={()=>setOpen(false)}>{settingsOn&&<Pill name="nav-pill" className="nav-pill"/>}<SoftIcon name="settings" size={19}/>Settings & privacy</Link>
-        <div className="account-block"><Avatar id={userId} name={name} path={avatarPath}/><div><strong>{name}</strong><small>{demo?'Illustrative workspace':'Personal workspace'}</small></div>{!demo&&<button className="icon-button" aria-label="Sign out" onClick={async()=>{const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'logout'})});if(r.ok)location.href='/login'}}><LogOut size={14}/></button>}</div>
+        <div className="account-block"><Avatar id={userId} name={name} path={avatarPath}/><div><strong>{name}</strong><small>{demo?'Illustrative workspace':'Personal workspace'}</small></div>{!demo&&<button className="icon-button" aria-label="Sign out" onClick={async()=>{const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'logout'})});if(r.ok){await clearAppData();location.href='/login'}}}><LogOut size={14}/></button>}</div>
       </div>
     </aside>
     <div className={`scrim ${open?'open':''}`} onClick={()=>setOpen(false)} aria-hidden="true"/>
