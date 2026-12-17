@@ -2,14 +2,19 @@ import {randomUUID} from 'node:crypto';
 import {NextResponse} from 'next/server';
 import {authenticated} from '@/lib/supabase/server';
 import {sameOrigin,failure,checked} from '@/lib/http';
-import {normaliseAvatar,AvatarError,avatarUrl} from '@/lib/avatar';
+import {normaliseAvatar,AvatarError,avatarUrl,AVATAR_MAX_BYTES} from '@/lib/avatar';
 
 const bucket='avatars';
+/** The photo limit plus room for the multipart wrapping, checked before the body is read into memory. */
+const MAX_REQUEST_BYTES=AVATAR_MAX_BYTES+512*1024;
 async function previous(db:Awaited<ReturnType<typeof authenticated>>['db'],id:string){const {data}=await db.from('profiles').select('avatar_path').eq('id',id).single();return (data?.avatar_path as string|null)??null}
 
 /** Uploads a new profile photo (multipart field "photo"), then removes the old one. */
 export async function POST(request:Request){try{
   sameOrigin(request);const {db,user}=await authenticated();
+  const length=Number(request.headers.get('content-length'));
+  if(!Number.isFinite(length)||length<=0)return NextResponse.json({error:'Choose a photo to upload.'},{status:411});
+  if(length>MAX_REQUEST_BYTES)return NextResponse.json({error:'This photo is larger than 10 MB. Choose a smaller one.'},{status:413});
   const form=await request.formData().catch(()=>null);const file=form?.get('photo');
   if(!(file instanceof File))throw new AvatarError('Choose a photo to upload.');
   const image=await normaliseAvatar(Buffer.from(await file.arrayBuffer()));
