@@ -40,6 +40,7 @@ const appErrors:Record<string,{status:number;error:string}>={
   'Withdrawal not permitted':{status:409,error:'This application can no longer be withdrawn.'},
   'Transition not authorised':{status:403,error:'This application can’t be moved: it is already closed, or you are not a recruiter for this opportunity.'},
   'Interview unavailable':{status:404,error:'That interview was not found.'},
+  'Interview already answered':{status:409,error:'You have already answered this invitation.'},
   'Interview response closed':{status:409,error:'This interview can no longer be answered: its time has passed or the application moved on.'},
   'Invalid interview response':{status:400,error:'Choose accept or decline, with a note of up to 1,000 characters.'},
   'Invalid stage transition':{status:409,error:'An application can’t move to that stage from its current stage. Choose one of the listed next steps.'},

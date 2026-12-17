@@ -24,6 +24,8 @@ select int_rejects($$select respond_interview('fb000000-0000-4000-8000-000000000
 select int_rejects($$select respond_interview('fb000000-0000-4000-8000-000000000001','maybe')$$,'Invalid interview response','only accept or decline');
 select respond_interview('fb000000-0000-4000-8000-000000000001','accepted','See you then.');
 select int_assert((select response='accepted' and response_note='See you then.' and responded_at is not null from interviews where id='fb000000-0000-4000-8000-000000000001'),'the candidate accepts an open invitation');
+select int_rejects($$select respond_interview('fb000000-0000-4000-8000-000000000001','declined')$$,'Interview already answered','an answered invitation cannot be changed');
+select int_assert((select response='accepted' from interviews where id='fb000000-0000-4000-8000-000000000001'),'the first answer stands');
 reset role;
 select int_assert((select count(*)=1 from notifications where user_id='f7000000-0000-4000-8000-000000000002' and title='Interview accepted'),'the recruiter is notified of the reply');
 rollback;

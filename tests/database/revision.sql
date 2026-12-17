@@ -15,4 +15,7 @@ select rev_assert((select status='Evidence submitted' and revision=2 from journe
 select rev_assert((select status='Self-reported' and revision=2 from journey_records where id='f6000000-0000-4000-8000-000000000002'),'a revised verified record without evidence returns to Self-reported');
 update journey_records set visibility='public' where id='f6000000-0000-4000-8000-000000000001';
 select rev_assert((select revision=2 from journey_records where id='f6000000-0000-4000-8000-000000000001'),'changing visibility alone starts no revision');
+update journey_records set status='Verified' where id='f6000000-0000-4000-8000-000000000001';
+update journey_records set organisation_name='Some Other Org' where id='f6000000-0000-4000-8000-000000000001';
+select rev_assert((select revision=3 and status='Evidence submitted' from journey_records where id='f6000000-0000-4000-8000-000000000001'),'relabelling the organisation of a verified claim starts a new revision');
 rollback;
