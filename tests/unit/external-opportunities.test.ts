@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {fetchJooble, guessType, guessWorkMode, joobleSettings, mapJob, parseUpdated, plainText, DEFAULT_KEYWORDS} from '../../src/lib/external/jooble.js';
+import {apiBase, fetchJooble, guessType, guessWorkMode, joobleSettings, mapJob, parseUpdated, plainText, DEFAULT_KEYWORDS} from '../../src/lib/external/jooble.js';
 import {syncExternalOpportunities} from '../../scripts/worker-core.mjs';
 import {beforeExternalCursorFilter, decodeExternalCursor, encodeExternalCursor, externalQuery, listedAgo, readFilters, sourceName} from '../../src/lib/opportunities';
 
@@ -37,7 +37,12 @@ describe('Jooble adapter', () => {
   it('uses safe defaults and caps the searches per sync', () => {
     expect(joobleSettings({})).toEqual({url: 'https://jooble.org/api/', keywords: DEFAULT_KEYWORDS, location: 'Nigeria'});
     const s = joobleSettings({JOOBLE_API_URL: 'http://insecure/api/', JOOBLE_KEYWORDS: 'a, b, , c, d, e, f, g', JOOBLE_LOCATION: 'Lagos'});
-    expect(s.url).toBe('https://jooble.org/api/');
+    expect(s.url).toBeNull();
+    expect(apiBase('https://ng.jooble.org/api')).toBe('https://ng.jooble.org/api/');
+    expect(apiBase(' https://ng.jooble.org/api/ ')).toBe('https://ng.jooble.org/api/');
+    expect(apiBase('')).toBe('https://jooble.org/api/');
+    expect(apiBase('https://ng.jooble.org/api?x=1')).toBeNull();
+    expect(apiBase('not a url')).toBeNull();
     expect(s.keywords).toEqual(['a', 'b', 'c', 'd', 'e']);
     expect(s.location).toBe('Lagos');
   });
@@ -47,7 +52,17 @@ describe('Jooble adapter', () => {
     expect(calls.map(([url]) => url)).toEqual(['https://jooble.org/api/k%2F1', 'https://jooble.org/api/k%2F1']);
     expect(JSON.parse(String(calls[0][1].body))).toEqual({keywords: 'intern', location: 'Nigeria', page: 1, ResultOnPage: 50});
     expect(result.items.map((i) => i.external_id)).toEqual(['123', '124']);
-    expect(result).toMatchObject({complete: true, error: null});
+    expect(result).toMatchObject({complete: true, error: null, host: 'jooble.org', searches: [{keywords: 'intern', status: 200, jobs: 2}, {keywords: 'trainee', status: 200, jobs: 2}]});
+  });
+  it('sends the key to the configured country address, with or without its trailing slash', async () => {
+    const urls: string[] = [];
+    const r = await fetchJooble({JOOBLE_API_KEY: ' k ', JOOBLE_API_URL: 'https://ng.jooble.org/api', JOOBLE_KEYWORDS: 'intern'}, async (url: string) => (urls.push(url), Response.json({jobs: []})));
+    expect(urls).toEqual(['https://ng.jooble.org/api/k']);
+    expect(r).toMatchObject({host: 'ng.jooble.org', complete: true, searches: [{keywords: 'intern', status: 200, jobs: 0}]});
+  });
+  it('reports an unusable address instead of falling back to another country', async () => {
+    const r = await fetchJooble({JOOBLE_API_KEY: 'k', JOOBLE_API_URL: 'ng.jooble.org/api'}, async () => { throw new Error('must not fetch'); });
+    expect(r).toMatchObject({complete: false, error: 'JOOBLE_API_URL is not a valid https address', items: []});
   });
   it('stops at a rejected key or the daily limit, and marks other failures incomplete', async () => {
     let n = 0;

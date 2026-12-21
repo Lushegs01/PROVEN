@@ -115,7 +115,7 @@ export async function syncExternalOpportunities({db, env, fetch: fetchImpl = fet
     // Every search succeeded but found nothing: record the successful refresh (and let stale listings expire).
     check(await db.rpc('store_external_opportunities', {src: 'jooble', items: [], complete: true}));
   }
-  return {stored: result.items.length, error: result.error};
+  return {stored: result.items.length, error: result.error, host: result.host, searches: result.searches};
 }
 
 /**
