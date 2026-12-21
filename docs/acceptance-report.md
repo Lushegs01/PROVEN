@@ -130,3 +130,12 @@ Implemented in migration `0019_worker_schedule.sql`, `scripts/worker-core.mjs` (
 Observed checks (local container): `tests/database/worker.sql` 12 checks and all other SQL suites passed; `tests/unit/worker.test.ts` 5 tests (kind selection, clean scan, integrity rejection without calling the scanner, retry backoff and the final `scan_failed`, purge and email opt-out), 243 unit tests in all; typecheck passed.
 
 Live project (21 Dec 2026): migration 0019 applied, the `worker` Edge Function deployed, and the `proven-worker` cron job runs every minute. Verified: calls without the secret or with a wrong one get 401; the scheduled call returns 200 with a run summary (uploads reconciled, reminders checked); the waiting scan job stays pending with no attempt used. No malware scanner or email sender is configured, so scan and email jobs wait in the queue.
+
+## Opportunities from other sites (December 2026)
+
+Implemented in migration `0020_external_opportunities.sql`, `src/lib/external/jooble.js`, the worker (`syncExternalOpportunities` in `scripts/worker-core.mjs`) and the opportunities page ("On PROVEN" and "From other sites" views, and a preview of the newest outside listings under PROVEN results). Source: Jooble's REST API, only when `JOOBLE_API_KEY` is set. Listings are labelled with their source, carry a warning that PROVEN has not verified the employer, and open the original site in a new tab; they cannot be saved, applied to in PROVEN, or trigger alerts. The type (internship, SIWES and so on) is guessed from each listing's wording.
+
+Observed checks (local container): `tests/database/external.sql` 28 checks (sync claims and retry spacing, storing, merging, rejecting unsafe links and unknown types, refresh and expiry, access for signed-in and signed-out people) and all other SQL suites passed; 255 unit tests passed (12 new: Jooble mapping, type guessing, request format, daily-limit and bad-key handling, sync bookkeeping, paging helpers); typecheck and builds passed; `tests/e2e/opportunities.spec.ts` passed on desktop and mobile against the stand-in, including the new outside-listings journey; the full browser suite against an unconfigured build: 49 passed, 0 failed.
+
+Not tested: the real Jooble API (no key yet), whether a Jooble key for Nigeria exists and which API address it uses, and a scheduled refresh on the live project.
+

@@ -21,9 +21,9 @@ Migration `0019_worker_schedule.sql` enables `pg_net` and schedules the pg_cron 
    `select vault.create_secret('https://<ref>.supabase.co/functions/v1/worker','worker_url');`
    `select vault.create_secret('<secret>','worker_secret');`
    Until both Vault entries exist, each scheduled call is skipped with a warning.
-3. Optional providers, as Edge Function secrets: `MALWARE_SCAN_URL` and `MALWARE_SCAN_API_KEY` (evidence scanning), `RESEND_API_KEY` and `EMAIL_FROM` (email). The function gets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from Supabase automatically.
+3. Optional providers, as Edge Function secrets: `MALWARE_SCAN_URL` and `MALWARE_SCAN_API_KEY` (evidence scanning), `RESEND_API_KEY` and `EMAIL_FROM` (email), `JOOBLE_API_KEY` with optional `JOOBLE_API_URL`, `JOOBLE_KEYWORDS` and `JOOBLE_LOCATION` (opportunities from other sites, migration `0020_external_opportunities.sql`; see README). The function gets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from Supabase automatically.
 
-Each run reconciles evidence uploads, sends deadline reminders and processes up to five jobs. Check runs with `select * from cron.job_run_details order by start_time desc limit 20`, the HTTP results with `select * from net._http_response order by created desc limit 20`, and the queue with `select kind,status,attempts,last_error from background_jobs where status<>'done'`. To pause the worker: `select cron.unschedule('proven-worker')`.
+Each run reconciles evidence uploads, sends deadline reminders and processes up to five jobs. Check runs with `select * from cron.job_run_details order by start_time desc limit 20`, the HTTP results with `select * from net._http_response order by created desc limit 20`, and the queue with `select kind,status,attempts,last_error from background_jobs where status<>'done'`. To pause the worker: `select cron.unschedule('proven-worker')`. Outside listings: `select * from external_sources` shows the last refresh, count and last error; to force a refresh, `update external_sources set claimed_at=null`.
 
 ## Evidence uploads
 

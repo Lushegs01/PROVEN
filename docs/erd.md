@@ -37,6 +37,7 @@ erDiagram
   PROFILES ||--o{ SAVED_OPPORTUNITIES : saves
   OPPORTUNITIES ||--o{ SAVED_OPPORTUNITIES : saved_as
   PROFILES ||--o{ OPPORTUNITY_ALERTS : subscribes
+  EXTERNAL_SOURCES ||--o{ EXTERNAL_OPPORTUNITIES : supplies
   PROFILES ||--o{ APPLICATIONS : submits
   APPLICATIONS ||--o{ APPLICATION_HISTORY : records
   APPLICATIONS ||--o{ INTERVIEWS : schedules
@@ -59,7 +60,7 @@ erDiagram
   EVIDENCE_FORMATS ||--o{ EVIDENCE : permits
 ```
 
-Opportunities are visible to candidates only while published by a verified organisation; applicants keep seeing what they applied to. An application stores the applicant's eligibility declaration and, for each required document, the evidence item they chose; the journey record holding it is added to the shared records. Saved opportunities carry a one-time deadline reminder; opportunity alerts notify on a posting's first publication (migration 0018).
+Opportunities are visible to candidates only while published by a verified organisation; applicants keep seeing what they applied to. An application stores the applicant's eligibility declaration and, for each required document, the evidence item they chose; the journey record holding it is added to the shared records. Saved opportunities carry a one-time deadline reminder; opportunity alerts notify on a posting's first publication (migration 0018). Listings from other sites (`external_opportunities`, migration 0020) are stored by the worker, readable by signed-in people, link out to the source to apply, and never trigger alerts; `external_sources` records each source's last refresh.
 
 Audit events are append-only, hash-chained snapshots of sensitive table changes. Background jobs are a separate idempotent outbox, not a notification delivery claim. Foreign keys deliberately retain education, decision and issuance history. Deletion requests are reviewed rather than executing a broad cascade from a client.
 

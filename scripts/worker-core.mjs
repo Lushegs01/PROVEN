@@ -1,6 +1,7 @@
 // One run of the PROVEN background worker. Plain JavaScript with no Node-only APIs, so the Node script
 // (scripts/worker.mjs) and the Supabase Edge Function (supabase/functions/worker) run the same code.
 import {signatureMatches, SIGNATURE_BYTES} from '../src/lib/evidence/signature.js';
+import {fetchJooble, SYNC_EVERY_MINUTES} from '../src/lib/external/jooble.js';
 
 /** A failure that retrying cannot fix (e.g. a file that fails its integrity check). The job fails at once. */
 export class PermanentJobError extends Error {}
@@ -95,12 +96,35 @@ async function email(db, env, job, fetchImpl) {
 }
 
 /**
- * Runs the worker once: reconciles uploads, sends deadline reminders, then processes up to `batchSize` jobs.
+ * Refreshes opportunities from other sites when a sync is due. Jooble runs only when JOOBLE_API_KEY is set.
+ * A failure is recorded and the existing listings are kept.
+ * @param {{db: any, env: Record<string, string | undefined>, fetch?: (url: string, init: RequestInit) => Promise<Response>, log?: {log: (s: string) => void, error: (s: string) => void}}} options
+ */
+export async function syncExternalOpportunities({db, env, fetch: fetchImpl = fetch, log = console}) {
+  if (!env.JOOBLE_API_KEY) return null;
+  if (!check(await db.rpc('claim_external_sync', {src: 'jooble', every_minutes: SYNC_EVERY_MINUTES}))) return null;
+  const result = await fetchJooble(env, fetchImpl);
+  if (result.items.length) {
+    const stored = check(await db.rpc('store_external_opportunities', {src: 'jooble', items: result.items, complete: result.complete}));
+    log.log(JSON.stringify({event: 'external_synced', source: 'jooble', stored, complete: result.complete}));
+  }
+  if (result.error) {
+    check(await db.rpc('record_external_sync_failure', {src: 'jooble', detail: result.error}));
+    log.error(JSON.stringify({event: 'external_sync_failed', source: 'jooble', error: result.error}));
+  } else if (!result.items.length) {
+    // Every search succeeded but found nothing: record the successful refresh (and let stale listings expire).
+    check(await db.rpc('store_external_opportunities', {src: 'jooble', items: [], complete: true}));
+  }
+  return {stored: result.items.length, error: result.error};
+}
+
+/**
+ * Runs the worker once: reconciles uploads, sends deadline reminders, refreshes outside listings when due, then processes up to `batchSize` jobs.
  * @param {{db: any, env: Record<string, string | undefined>, batchSize?: number, fetch?: (url: string, init: RequestInit) => Promise<Response>, log?: {log: (s: string) => void, error: (s: string) => void}}} options
- * @returns {Promise<{kinds: string[], swept: unknown, reminded: number, completed: number, failed: number, retrying: number}>}
+ * @returns {Promise<{kinds: string[], swept: unknown, reminded: number, external: unknown, completed: number, failed: number, retrying: number}>}
  */
 export async function runWorker({db, env, batchSize = 10, fetch: fetchImpl = fetch, log = console}) {
-  const summary = {kinds: configuredKinds(env), swept: null, reminded: 0, completed: 0, failed: 0, retrying: 0};
+  const summary = {kinds: configuredKinds(env), swept: null, reminded: 0, external: null, completed: 0, failed: 0, retrying: 0};
   // Reconcile storage and database first: finish uploads whose bytes arrived but whose finalisation was lost,
   // expire uploads that never arrived, and flag stored files that have gone missing.
   try {
@@ -115,6 +139,11 @@ export async function runWorker({db, env, batchSize = 10, fetch: fetchImpl = fet
     if (summary.reminded) log.log(JSON.stringify({event: 'deadline_reminders_sent', count: summary.reminded}));
   } catch (error) {
     log.error(JSON.stringify({event: 'deadline_reminders_failed', error: message(error)}));
+  }
+  try {
+    summary.external = await syncExternalOpportunities({db, env, fetch: fetchImpl, log});
+  } catch (error) {
+    log.error(JSON.stringify({event: 'external_sync_failed', error: message(error)}));
   }
   const jobs = check(await db.rpc('claim_jobs', {batch_size: batchSize, kinds: summary.kinds}));
   for (const job of jobs) {

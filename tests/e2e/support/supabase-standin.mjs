@@ -31,6 +31,11 @@ const db={
     posting('e5000000-0000-4000-8000-000000000002',EMPLOYER,'Field engineering placement',20,{type:'SIWES',work_mode:'Onsite',location:'Ibadan'}),
     posting('e5000000-0000-4000-8000-000000000003',SUSPENDED,'Paused listing',10)],
   applications:[],application_history:[],saved_opportunities:[],opportunity_alerts:[],
+  // Listings from other sites (migration 0020), as the worker would store them from Jooble.
+  external_opportunities:[
+    {id:'e6000000-0000-4000-8000-000000000001',source:'jooble',title:'Mechanical engineering intern',company:'Outside Works Ltd',location:'Lagos',snippet:'A six-month internship for engineering students, listed on another site.',salary:'120,000 NGN',type:'Internship',work_mode:'',url:'https://ng.jooble.org/jdp/1001',listed_at:new Date(Date.now()-864e5).toISOString()},
+    {id:'e6000000-0000-4000-8000-000000000002',source:'jooble',title:'Graduate trainee, finance',company:'Example Bank',location:'Abuja',snippet:'Graduate trainee programme for finance and accounting graduates.',salary:'',type:'Graduate trainee',work_mode:'',url:'https://ng.jooble.org/jdp/1002',listed_at:new Date(Date.now()-3*864e5).toISOString()}],
+  external_sources:[{source:'jooble',last_success_at:now(),item_count:2}],
   journey_records:[],evidence:[],verification_requests:[],verification_decisions:[],evidence_reviews:[],notifications:[],
   evidence_formats:[['image/jpeg','image',15728640],['image/png','image',15728640],['image/webp','image',15728640],['image/heic','image',15728640],['video/mp4','video',52428800],['video/webm','video',52428800],['video/quicktime','video',52428800],['audio/mpeg','audio',26214400],['audio/wav','audio',52428800],['audio/mp4','audio',26214400],['audio/webm','audio',26214400],['application/pdf','document',26214400]].map(([mime_type,media_kind,max_bytes])=>({mime_type,media_kind,max_bytes,enabled:true})),
   evidence_settings:[{id:true,max_items_per_record:20,user_quota_bytes:262144000,verification_min_items:1,stale_upload_hours:24}],
