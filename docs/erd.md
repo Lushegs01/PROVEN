@@ -14,6 +14,8 @@ erDiagram
   DEPARTMENTS ||--o{ PROGRAMMES : contains
   PROFILES ||--o{ AFFILIATIONS : retains
   INSTITUTIONS ||--o{ AFFILIATIONS : identifies
+  ORGANISATIONS ||--o{ AFFILIATIONS : confirms
+  PROFILES ||--o{ AFFILIATIONS : reviews
   PROFILES ||--o{ JOURNEY_RECORDS : creates
   JOURNEY_RECORDS ||--o{ RECORD_REVISIONS : retains
   JOURNEY_RECORDS ||--o{ EVIDENCE : supports

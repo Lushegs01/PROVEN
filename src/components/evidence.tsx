@@ -2,7 +2,7 @@
 import {useCallback,useEffect,useId,useMemo,useRef,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import {AlertTriangle,Camera,Check,Download,ExternalLink,Eye,FileAudio,FileText,FileVideo,Image as ImageIcon,Link2,LoaderCircle,Paperclip,Pencil,RotateCcw,Trash2,Upload,Video,X} from 'lucide-react';
-import {ACCEPT_ATTRIBUTE,EVIDENCE_CATEGORIES,REVIEW_OUTCOMES,EVIDENCE_FORMATS,STATE_TEXT,categoryLabel,detectFormat,evidenceState,formatBytes,formatFor,reviewLabel,suggestedCategory,defaultLimits,type EvidenceLimits,type EvidenceFormat,type EvidenceRow,type MediaKind} from '@/lib/evidence/formats';
+import {ACCEPT_ATTRIBUTE,checkSummary,EVIDENCE_CATEGORIES,REVIEW_OUTCOMES,EVIDENCE_FORMATS,STATE_TEXT,categoryLabel,detectFormat,evidenceState,formatBytes,formatFor,reviewLabel,suggestedCategory,defaultLimits,type EvidenceLimits,type EvidenceFormat,type EvidenceRow,type MediaKind} from '@/lib/evidence/formats';
 import {SIGNATURE_BYTES,signatureMatches} from '@/lib/evidence/signature.js';
 import './evidence.css';
 
@@ -195,7 +195,7 @@ export function StagedEvidence({queue,recordId,onUploaded}:{queue:EvidenceQueue;
   </ul>;
 }
 
-function StateBadge({row}:{row:EvidenceRow}){const s=evidenceState(row);const t=STATE_TEXT[s];return <span className={`ev-state ${t.tone}`} title={t.help}>{t.tone==='progress'&&<LoaderCircle size={12} className="spin"/>}{t.label}</span>}
+function StateBadge({row}:{row:EvidenceRow}){const s=evidenceState(row);const t=STATE_TEXT[s];const checked=checkSummary(row);return <span className={`ev-state ${t.tone}`} title={checked?`${t.help} ${checked}`:t.help}>{t.tone==='progress'&&<LoaderCircle size={12} className="spin"/>}{t.label}</span>}
 
 /** Preview of a stored file, fetched through the authorised 60-second link. */
 function PreviewDialog({row,onClose}:{row:EvidenceRow;onClose:()=>void}){

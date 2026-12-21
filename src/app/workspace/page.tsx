@@ -6,6 +6,7 @@ import {completion} from '@/lib/domain';
 import {Avatar,DateLabel,Empty} from '@/components/ui';
 import {SoftIcon,type SoftIconName} from '@/components/icons';
 import {CountUp} from '@/components/motion';
+import {SimpleAction} from '@/components/forms';
 
 /** The active filter pill glides between tabs (a shared view transition, see .pill-morph in globals.css). */
 const SegPill=()=><ViewTransition name="seg-pill" share="pill-morph" default="none"><span className="seg-pill" aria-hidden="true"/></ViewTransition>;
@@ -71,7 +72,11 @@ export default async function Overview({searchParams}:{searchParams:Promise<{jou
   const workspaceId=w.demo?'PV-PREVIEW-0000':`PV-${w.user!.id.replace(/-/g,'').slice(0,10).toUpperCase()}`;
   const visibility=String(w.profile.visibility||'private');
 
-  return <div className="home">
+  const setup=!w.demo&&!w.profile.onboarded_at;
+  return <>{setup&&<section className="setup-banner" aria-labelledby="setup-title">
+    <div><h2 id="setup-title">Finish setting up your Passport</h2><p>Four short steps: about you, your education, your first record and who can see your profile.</p></div>
+    <div className="setup-banner-actions"><Link className="button small" href="/workspace/welcome">Continue setup</Link><SimpleAction payload={{action:'onboarding_dismiss'}} label="Not now"/></div>
+  </section>}<div className="home">
     <section className="home-hero" aria-labelledby="home-name">
       <div className="home-hello">
         <p>Welcome back</p>
@@ -177,4 +182,4 @@ export default async function Overview({searchParams}:{searchParams:Promise<{jou
         </span>
       </Link>
     </section>
-  </div>}
+  </div></>}

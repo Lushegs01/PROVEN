@@ -7,6 +7,13 @@ const appErrors:Record<string,{status:number;error:string}>={
   'Origin not permitted':{status:403,error:'This request origin is not permitted.'},
   'Record unavailable':{status:404,error:'The record was not found.'},
   'Evidence unavailable':{status:404,error:'The evidence was not found.'},
+  'Education entry unavailable':{status:404,error:'That education entry was not found. Refresh the page and try again.'},
+  'Education entry already under review or confirmed':{status:409,error:'This entry is already waiting for confirmation or confirmed.'},
+  'Choose a verifier of a verified institution':{status:400,error:'Choose a verifier from a verified institution in the list.'},
+  'No request to withdraw':{status:409,error:'There is no open confirmation request for this entry.'},
+  'Explain why the entry is not confirmed':{status:400,error:'Explain why the entry is not confirmed (at least 10 characters).'},
+  'Verifier authority required':{status:403,error:'Only the verifier this entry was sent to can decide it.'},
+  'Withdraw the request before deleting':{status:409,error:'Withdraw the confirmation request before deleting this entry.'},
   'Report unavailable':{status:404,error:'That analysis was not found.'},
   // Evidence (raised by the database functions in migration 0010).
   'Evidence file type not accepted':{status:415,error:'This file type is not accepted. Use JPEG, PNG, WebP or HEIC images, MP4, WebM or MOV video, MP3, WAV, M4A or WebM audio, or PDF.'},

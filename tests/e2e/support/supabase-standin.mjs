@@ -25,7 +25,7 @@ const db={
     {id:VERIFIER,full_name:'Test Verifier',headline:'Internship coordinator',bio:'',location:'Lagos',visibility:'private',discoverable:false,academic_status:'Professional',slug:'test-verifier'},
     {id:RECRUITER,full_name:'Test Recruiter',headline:'Talent partner',bio:'',location:'Lagos',visibility:'private',discoverable:false,academic_status:'Professional',slug:'test-recruiter'}],
   memberships:[{id:randomUUID(),user_id:VERIFIER,organisation_id:ORG,role:'verifier',active:true},{id:randomUUID(),user_id:RECRUITER,organisation_id:EMPLOYER,role:'recruiter',active:true}],
-  organisations:[{id:ORG,name:'Test Partner Organisation',status:'verified',verified:true},{id:EMPLOYER,name:'Test Employer',status:'verified'},{id:SUSPENDED,name:'Suspended Employer',status:'suspended'}],
+  organisations:[{id:ORG,name:'Test Partner Organisation',kind:'institution',status:'verified',verified:true},{id:EMPLOYER,name:'Test Employer',status:'verified'},{id:SUSPENDED,name:'Suspended Employer',status:'suspended'}],
   opportunities:[
     posting('e5000000-0000-4000-8000-000000000001',EMPLOYER,'Data analyst internship',2,{documents:['CV'],discipline:'Statistics',academic_level:'Undergraduate'}),
     posting('e5000000-0000-4000-8000-000000000002',EMPLOYER,'Field engineering placement',20,{type:'SIWES',work_mode:'Onsite',location:'Ibadan'}),
@@ -72,6 +72,7 @@ function visible(table,row,who){
     case 'opportunities':return (row.status==='published'&&orgVerified(row.organisation_id))||appliedTo(uid,row.id)||recruiterOf(uid,row.organisation_id);
     case 'applications':return row.user_id===uid||recruiterOf(uid,opportunityOf(row.opportunity_id)?.organisation_id);
     case 'saved_opportunities':case 'opportunity_alerts':return row.user_id===uid;
+    case 'affiliations':return row.user_id===uid||row.assigned_to===uid;
     default:return true;
   }
 }
@@ -119,8 +120,20 @@ function evidenceChanged(r){
   const decided=db.verification_requests.some(v=>v.record_id===r.id&&['approved','rejected'].includes(v.status)&&v.record_revision===r.revision);
   if(decided){r.reassessment_required=true;db.notifications.push({id:randomUUID(),user_id:r.user_id,title:'Claim needs reassessment',created_at:now()})}
 }
+const affiliation=(id,uid)=>{const a=db.affiliations.find(x=>x.id===id);if(!a||a.user_id!==uid)throw fail('Education entry unavailable');return a};
+const notify=(user_id,title)=>db.notifications.push({id:randomUUID(),user_id,title,created_at:now()});
 const rpc={
   check_rate_limit:()=>null,
+  // Education confirmation (migration 0021).
+  institution_verifier_directory(who){return db.memberships.filter(m=>['verifier','institution_admin'].includes(m.role)&&m.active&&m.user_id!==who.uid&&orgVerified(m.organisation_id)&&db.organisations.find(o=>o.id===m.organisation_id)?.kind==='institution').map(m=>({organisation_id:m.organisation_id,organisation_name:db.organisations.find(o=>o.id===m.organisation_id).name,verifier_id:m.user_id,verifier_name:db.profiles.find(p=>p.id===m.user_id)?.full_name??null}))},
+  request_affiliation_verification(who,a){const e=affiliation(a.aid,who.uid);if(!['Provisional','Not confirmed'].includes(e.status))throw fail('Education entry already under review or confirmed');
+    if(!rpc.institution_verifier_directory(who).some(v=>v.organisation_id===a.org&&v.verifier_id===a.verifier))throw fail('Choose a verifier of a verified institution');
+    Object.assign(e,{status:'Pending',organisation_id:a.org,assigned_to:a.verifier,requested_at:now(),decision_note:''});notify(a.verifier,'Education to confirm')},
+  cancel_affiliation_verification(who,a){const e=affiliation(a.aid,who.uid);if(e.status!=='Pending')throw fail('No request to withdraw');notify(e.assigned_to,'Education request withdrawn');Object.assign(e,{status:'Provisional',organisation_id:null,assigned_to:null,requested_at:null})},
+  decide_affiliation(who,a){const e=db.affiliations.find(x=>x.id===a.aid);if(!e||e.status!=='Pending'||e.assigned_to!==who.uid)throw fail('Verifier authority required');
+    if(a.verdict!=='Verified'&&String(a.note||'').trim().length<10)throw fail('Explain why the entry is not confirmed');
+    Object.assign(e,{status:a.verdict,verified_by:a.verdict==='Verified'?who.uid:null,decided_at:now(),decision_note:String(a.note||'').trim()});notify(e.user_id,a.verdict==='Verified'?'Education confirmed':'Education not confirmed')},
+  assigned_affiliations(who){return db.affiliations.filter(e=>e.assigned_to===who.uid&&e.status==='Pending').map(e=>({id:e.id,holder_name:db.profiles.find(p=>p.id===e.user_id)?.full_name??null,institution_name:e.institution_name,programme:e.programme,start_date:e.start_date,end_date:e.end_date,organisation_name:db.organisations.find(o=>o.id===e.organisation_id)?.name,requested_at:e.requested_at}))},
   // Active verifiers of verified organisations, never the caller (migration 0012).
   verifier_directory(who){return db.memberships.filter(m=>m.role==='verifier'&&m.active&&m.user_id!==who.uid&&orgVerified(m.organisation_id)).map(m=>({organisation_id:m.organisation_id,organisation_name:db.organisations.find(o=>o.id===m.organisation_id).name,verifier_id:m.user_id,verifier_name:db.profiles.find(p=>p.id===m.user_id)?.full_name??''}))},
   opportunity_organisation(who,a){const o=opportunityOf(a.oid);const g=o&&db.organisations.find(x=>x.id===o.organisation_id);
@@ -212,6 +225,9 @@ http.createServer(async(req,res)=>{try{
     db.evidence.push({id:eid,user_id:uid,record_id:rid,kind:'file',label:'Final-year CV.pdf',original_filename:'Final-year CV.pdf',description:'',category:'document',external_url:null,mime_type:'application/pdf',size_bytes:4096,sha256:'0'.repeat(64),storage_path:`${uid}/${rid}/${eid}`,upload_status:'uploaded',scan_status:'clean',scan_detail:null,review_status:'unreviewed',withdrawn_at:null,withdrawn_reason:null,created_at:now(),finalized_at:now(),scanned_at:now(),record_revision:1});
     db.opportunities.push(posting(oid,EMPLOYER,`Operations analyst ${label}`,2,{documents:['CV'],discipline:'Statistics',academic_level:'Undergraduate',responsibilities:'Clean delivery data and build weekly dashboards.'}));
     return send(res,{candidate:uid,opportunity:oid,record:rid,evidence:eid})}
+  // Test control: a fresh person who has not finished first-time setup.
+  if(path==='/__control/seed-person'){const {label}=JSON.parse(body.toString()||'{}');const uid=randomUUID();
+    db.profiles.push({id:uid,full_name:'',headline:'',bio:'',location:'',visibility:'private',discoverable:false,academic_status:'Student',slug:`person-${uid.slice(0,8)}`,onboarded_at:null,label});return send(res,{person:uid})}
   if(path==='/__control/state')return send(res,{...db,objects:[...objects.keys()]});
   if(path==='/auth/v1/user'){if(!who.uid)return send(res,{code:401,msg:'invalid JWT'},401);return send(res,{id:who.uid,aud:'authenticated',role:'authenticated',email:who.uid===STUDENT?'student@example.test':who.uid===RECRUITER?'recruiter@example.test':'verifier@example.test',app_metadata:{},user_metadata:{},created_at:'2026-01-01T00:00:00Z'})}
   // Storage.
@@ -236,9 +252,9 @@ http.createServer(async(req,res)=>{try{
     try{let out=fn(who,body.length?JSON.parse(body):{})??null;if((req.headers.accept||'').includes('vnd.pgrst.object')&&Array.isArray(out)){if(out.length!==1)return send(res,{code:'PGRST116',message:'JSON object requested, multiple (or no) rows returned'},406);out=out[0]}return send(res,out)}catch(e){return send(res,{code:e.code||'P0001',message:e.message,details:null,hint:null},e.status||400)}}
   m=path.match(/^\/rest\/v1\/(\w+)$/);
   if(m){const table=m[1];const single=(req.headers.accept||'').includes('vnd.pgrst.object');db[table]??=[];
-    const writable={saved_opportunities:r=>r.user_id===who.uid&&visible('opportunities',opportunityOf(r.opportunity_id)??{},who),opportunity_alerts:r=>r.user_id===who.uid,opportunities:r=>recruiterOf(who.uid,r.organisation_id)};
+    const writable={profiles:r=>r.id===who.uid,affiliations:r=>r.user_id===who.uid,saved_opportunities:r=>r.user_id===who.uid&&visible('opportunities',opportunityOf(r.opportunity_id)??{},who),opportunity_alerts:r=>r.user_id===who.uid,opportunities:r=>recruiterOf(who.uid,r.organisation_id)};
     if(writable[table]&&who.uid&&['POST','PATCH','DELETE'].includes(req.method)){
-      if(req.method==='POST'){const input=JSON.parse(body);const row={...(table==='saved_opportunities'?{}:{id:randomUUID()}),created_at:now(),...(table==='opportunity_alerts'?{query:'',type:'',work_mode:'',location:'',discipline:'',academic_level:''}:{}),...input};
+      if(req.method==='POST'){const input=JSON.parse(body);const row={...(table==='saved_opportunities'?{}:{id:randomUUID()}),created_at:now(),...(table==='affiliations'?{status:'Provisional',organisation_id:null,assigned_to:null,requested_at:null,decided_at:null,decision_note:''}:{}),...(table==='opportunity_alerts'?{query:'',type:'',work_mode:'',location:'',discipline:'',academic_level:''}:{}),...input};
         if(table==='opportunities'){if(row.status==='published'&&row.deadline<=now())return send(res,{code:'P0001',message:'Deadline must be in the future'},400);Object.assign(row,{updated_at:now(),published_at:row.status==='published'?now():null})}
         if(!writable[table](row))return send(res,{code:'42501',message:'new row violates row-level security policy for table "'+table+'"'},403);
         if(table==='saved_opportunities'&&db.saved_opportunities.some(x=>x.user_id===row.user_id&&x.opportunity_id===row.opportunity_id))return send(res,{code:'23505',message:'duplicate key value violates unique constraint "saved_opportunities_pkey"'},409);

@@ -32,12 +32,12 @@ const scanner = {MALWARE_SCAN_URL: 'https://scanner.test/scan', MALWARE_SCAN_API
 
 describe('background worker', () => {
   it('claims only the kinds its configuration can finish', async () => {
-    expect(configuredKinds({})).toEqual(['purge_evidence']);
+    expect(configuredKinds({})).toEqual(['purge_evidence', 'scan']);
     expect(configuredKinds({...scanner, RESEND_API_KEY: 'r', EMAIL_FROM: 'PROVEN <a@b.c>'})).toEqual(['purge_evidence', 'scan', 'email']);
     const {db, calls} = fakeDb();
     await runWorker({db, env: {}, batchSize: 5, log: quiet});
     expect(calls.rpc.map(([name]) => name)).toEqual(['sweep_evidence_uploads', 'send_deadline_reminders', 'claim_jobs']);
-    expect(calls.rpc[2][1]).toEqual({batch_size: 5, kinds: ['purge_evidence']});
+    expect(calls.rpc[2][1]).toEqual({batch_size: 5, kinds: ['purge_evidence', 'scan']});
   });
 
   it('records a clean verdict when the stored file matches and the scanner passes it', async () => {
@@ -49,6 +49,21 @@ describe('background worker', () => {
     expect(calls.rpc).toContainEqual(['record_evidence_scan', {eid: 'e1', verdict: 'clean', detail: null}]);
     expect(calls.updates.at(-1)).toEqual([{status: 'done', last_error: null}, 'j1']);
     expect(summary).toMatchObject({completed: 1, failed: 0});
+  });
+
+  it('releases a file after the built-in checks when no scanner is configured', async () => {
+    const evidence = {id: 'e1', scan_status: 'unscanned', upload_status: 'uploaded', storage_path: 'u/f.pdf', size_bytes: PDF.length, sha256: await sha256(PDF), mime_type: 'application/pdf'};
+    const {db, calls} = fakeDb({jobs: [{id: 'j1', kind: 'scan', attempts: 1, payload: {evidence_id: 'e1'}}], evidence});
+    const summary = await runWorker({db, env: {}, log: quiet, fetch: async () => { throw new Error('no scanner to call'); }});
+    expect(calls.rpc).toContainEqual(['record_evidence_scan', {eid: 'e1', verdict: 'clean', detail: 'basic_checks'}]);
+    expect(summary).toMatchObject({completed: 1, failed: 0});
+  });
+
+  it('still rejects a mismatched file when no scanner is configured', async () => {
+    const evidence = {id: 'e1', scan_status: 'unscanned', upload_status: 'uploaded', storage_path: 'u/f.png', size_bytes: PDF.length, sha256: await sha256(PDF), mime_type: 'image/png'};
+    const {db, calls} = fakeDb({jobs: [{id: 'j1', kind: 'scan', attempts: 1, payload: {evidence_id: 'e1'}}], evidence});
+    await runWorker({db, env: {}, log: quiet});
+    expect(calls.rpc).toContainEqual(['record_evidence_scan', {eid: 'e1', verdict: 'rejected', detail: 'content_mismatch'}]);
   });
 
   it('rejects a file whose bytes differ from what the owner uploaded, without calling the scanner', async () => {
