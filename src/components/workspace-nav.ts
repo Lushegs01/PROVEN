@@ -10,4 +10,4 @@ if(/^\/workspace\/journey\/[0-9a-f-]{36}$/.test(pathname))return 'Journey record
 /** Bottom tab bar on phones: three most-used destinations, then More, which opens the full menu. */
 export const tabbarLinks:readonly (readonly [string,string,SoftIconName])[]=[['Home','/workspace','home'],['Journey','/workspace/journey','folder'],['Verification','/workspace/verification','shield']];
 /** Where the top bar's back button leads: the parent page, or the overview. */
-export function workspaceParent(pathname:string){if(pathname==='/workspace')return null;const parts=pathname.split('/').filter(Boolean);return parts.length>2?'/'+parts.slice(0,-1).join('/'):'/workspace'}
+export function workspaceParent(pathname:string){if(pathname==='/workspace')return null;if(pathname.startsWith('/workspace/employer/'))return '/workspace/employer';const parts=pathname.split('/').filter(Boolean);return parts.length>2?'/'+parts.slice(0,-1).join('/'):'/workspace'}

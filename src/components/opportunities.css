@@ -1,0 +1,44 @@
+/* Opportunities: listing filters, cards, alerts and the application form. */
+.opportunity-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 18px; margin-bottom: 18px; background: #fff; border-radius: 26px; box-shadow: var(--float) }
+.opportunity-filters label { display: grid; gap: 6px; font-size: 12.5px; font-weight: 500; color: var(--ink-2) }
+.opportunity-filters input, .opportunity-filters select { width: 100%; background-color: var(--surface); box-shadow: none }
+.opportunity-filters .wide { grid-column: span 2 }
+.opportunity-filters .filter-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px }
+.opportunity-filters .filter-actions .button { margin-left: auto }
+.opportunity-filters .check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500 }
+.opportunity-filters .check input { width: 16px; height: 16px; accent-color: var(--brand) }
+
+.result-summary { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 13px; color: var(--muted) }
+
+.opportunity-card .opportunity-card-title { color: inherit }
+.opportunity-card .opportunity-card-title::after { content: ''; position: absolute; inset: 0; border-radius: inherit }
+.opportunity-card:hover h2 { color: var(--brand) }
+.opportunity-card .save-opportunity, .opportunity-card .text-link { position: relative; z-index: 1 }
+.org-line { display: flex; align-items: center; gap: 6px; margin: -2px 0 10px; font-size: 13px; font-weight: 500; color: var(--ink-2) }
+.org-line svg { color: var(--success) }
+.org-line.unverified svg { color: var(--warning) }
+.closing-soon { color: var(--warning); font-weight: 600 }
+
+.save-opportunity { display: inline-grid; gap: 6px }
+.save-opportunity .button.is-saved { color: var(--brand) }
+
+.alert-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none }
+.alert-list li { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px 4px 12px; border-radius: var(--radius-pill); background: var(--surface); font-size: 12.5px; color: var(--ink-2) }
+.icon-button { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer }
+.icon-button:hover { background: #fff; color: var(--ink) }
+.icon-button:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin: 0 0 26px; padding: 18px; border-radius: 20px; background: var(--surface) }
+.facts dt { font-size: 12px; color: var(--muted) }
+.facts dd { margin: 3px 0 0; font-size: 14px; font-weight: 600; color: var(--ink-2) }
+.document-list { margin: 0; padding-left: 20px; font-size: 14.5px; color: var(--muted) }
+.document-list li + li { margin-top: 6px }
+.form fieldset.documents { border: 0; padding: 0; margin: 0 0 16px }
+.form fieldset.documents legend { font-size: 13px; font-weight: 600; margin-bottom: 8px }
+.declaration { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; margin: 4px 0 16px; border-radius: 16px; background: var(--surface); font-size: 13px; line-height: 1.5; color: var(--ink-2) }
+.declaration input { flex-shrink: 0; width: 16px; height: 16px; margin-top: 2px; accent-color: var(--brand) }
+
+.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px }
+
+@media (max-width: 1100px) { .opportunity-filters { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 560px) { .opportunity-filters { grid-template-columns: minmax(0, 1fr) } .opportunity-filters .wide { grid-column: auto } }

@@ -36,7 +36,7 @@ The migrations assume Supabase's standard `anon`, `authenticated`, `service_role
 - Assigned independent verification with organisation scope, method, rationale, revision and immutable decisions.
 - ES256 signed credential adapter, independent signature/issuer/subject/validity/status checks, suspension/revocation history.
 - Shared skill taxonomy, profile and journey skill relationships, versioned assessment creation, submissions, scoped assessor assignment, evaluation and disputes.
-- Verified-employer opportunity publishing, keyword/work-mode search, applications with selected-record consent, duplicate prevention, recruitment transitions, shortlists and interview invitations.
+- Verified-employer opportunity publishing with drafts, editing, responsibilities, instructions, discipline, academic level and required documents. Listings disappear and stop taking applications while an organisation is suspended. Search by keyword, type, work mode, location, discipline and academic level with keyset paging; saved opportunities with a deadline reminder; alerts for new matches. Applications with an eligibility declaration, one checked evidence item per required document, selected-record consent and duplicate prevention; recruiters are notified and review each application with its documents. Recruitment transitions, shortlists and interview invitations.
 - Expiring, hashed-token sharing and immediate subsequent link revocation; in-app notifications, email preferences, export and data-rights request submission.
 - PROVEN Fit: paste a job posting link and get a deterministic, explainable 0–100 compatibility score against your own Passport, a separate Verified Evidence Coverage figure, eligibility conditions, requirement-by-requirement evidence, recommendations, saved private history, outdated detection, reanalysis and deletion.
 - Append-only decision history, hash-chained audit events, central error handling, server origin checks, database rate limits and retryable background job outbox.
@@ -45,7 +45,7 @@ These are code and database capabilities, not a claim that configured external e
 
 ## Optional integrations
 
-**Worker:** configure the service-role key only in the worker/server secret store. Run `npm run worker` using `.env.local`, or invoke `node scripts/worker.mjs` with an injected environment. Schedule it every minute using your deployment scheduler. Jobs claim through `FOR UPDATE SKIP LOCKED`, retry up to five attempts with exponential backoff and preserve terminal failures. Requeue failed jobs only after diagnosing the integration.
+**Worker:** configure the service-role key only in the worker/server secret store. Run `npm run worker` using `.env.local`, or invoke `node scripts/worker.mjs` with an injected environment. Schedule it every minute using your deployment scheduler. Jobs claim through `FOR UPDATE SKIP LOCKED`, retry up to five attempts with exponential backoff and preserve terminal failures. Requeue failed jobs only after diagnosing the integration. Each run also sends due deadline reminders for saved opportunities (`send_deadline_reminders`).
 
 **Scanning:** set `MALWARE_SCAN_URL` and `MALWARE_SCAN_API_KEY`. Adapter contract: POST raw bytes over HTTPS, `Authorization: Bearer …`, `Idempotency-Key: <job-id>`; return JSON `{ "verdict": "clean" }` or `{ "verdict": "infected" }`. The scanner receives sensitive files; configure a trusted processor before enabling. Without it, files remain unscanned and blocked.
 
@@ -84,7 +84,7 @@ npm run test:e2e
 
 The test wrapper places Vitest's cache inside `.local/temp`, avoiding restricted Windows temporary-path rename errors. Playwright uses installed Chrome and tests desktop/mobile viewports. The default target is port 3108; override with `PLAYWRIGHT_BASE_URL`.
 
-SQL tests use a new, disposable PostgreSQL database. Never run the bootstrap against an existing application database. With `psql` pointing at that isolated database, apply `tests/database/bootstrap.sql`, all migrations, `supabase/seed.sql`, `tests/database/acceptance.sql`, `tests/database/extended.sql`, `tests/database/evidence.sql`, `tests/database/compatibility.sql`, `tests/database/directory.sql`, `tests/database/revision.sql`, `tests/database/interviews.sql` and `tests/database/avatars.sql`. The acceptance scripts roll back their fixtures. They exercise real PostgreSQL RLS and transactions while substituting small Auth/Storage schema shims; they do not test Supabase services.
+SQL tests use a new, disposable PostgreSQL database. Never run the bootstrap against an existing application database. With `psql` pointing at that isolated database, apply `tests/database/bootstrap.sql`, all migrations, `supabase/seed.sql`, `tests/database/acceptance.sql`, `tests/database/extended.sql`, `tests/database/evidence.sql`, `tests/database/compatibility.sql`, `tests/database/directory.sql`, `tests/database/revision.sql`, `tests/database/interviews.sql`, `tests/database/avatars.sql` and `tests/database/opportunities.sql`. The acceptance scripts roll back their fixtures. They exercise real PostgreSQL RLS and transactions while substituting small Auth/Storage schema shims; they do not test Supabase services.
 
 ## Deploy
 
