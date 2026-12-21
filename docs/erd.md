@@ -34,6 +34,9 @@ erDiagram
   ASSESSMENT_SUBMISSIONS ||--o| ASSESSMENT_RESULTS : evaluates
   ORGANISATIONS ||--o{ OPPORTUNITIES : publishes
   OPPORTUNITIES ||--o{ APPLICATIONS : receives
+  PROFILES ||--o{ SAVED_OPPORTUNITIES : saves
+  OPPORTUNITIES ||--o{ SAVED_OPPORTUNITIES : saved_as
+  PROFILES ||--o{ OPPORTUNITY_ALERTS : subscribes
   PROFILES ||--o{ APPLICATIONS : submits
   APPLICATIONS ||--o{ APPLICATION_HISTORY : records
   APPLICATIONS ||--o{ INTERVIEWS : schedules
@@ -55,6 +58,8 @@ erDiagram
   EVIDENCE ||--o{ EVIDENCE_ACCESS_LOG : records_access
   EVIDENCE_FORMATS ||--o{ EVIDENCE : permits
 ```
+
+Opportunities are visible to candidates only while published by a verified organisation; applicants keep seeing what they applied to. An application stores the applicant's eligibility declaration and, for each required document, the evidence item they chose; the journey record holding it is added to the shared records. Saved opportunities carry a one-time deadline reminder; opportunity alerts notify on a posting's first publication (migration 0018).
 
 Audit events are append-only, hash-chained snapshots of sensitive table changes. Background jobs are a separate idempotent outbox, not a notification delivery claim. Foreign keys deliberately retain education, decision and issuance history. Deletion requests are reviewed rather than executing a broad cascade from a client.
 

@@ -18,6 +18,8 @@ const ownedBy:Record<string,{column:string;select?:string}>={
   credentials:{column:'subject_id'},
   assessment_submissions:{column:'user_id'},
   applications:{column:'user_id'},
+  saved_opportunities:{column:'user_id'},
+  opportunity_alerts:{column:'user_id'},
   // The link token is never stored in readable form; its hash is omitted from the export.
   share_links:{column:'user_id',select:'id,record_ids,expires_at,revoked_at,created_at'},
   sharing_permissions:{column:'user_id'},

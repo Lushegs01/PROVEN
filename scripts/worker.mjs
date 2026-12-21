@@ -10,6 +10,7 @@ class PermanentJobError extends Error{}
 // Reconcile storage and database first: finish uploads whose bytes arrived but whose finalisation was lost,
 // expire uploads that never arrived, and flag stored files that have gone missing.
 try{const swept=check(await db.rpc('sweep_evidence_uploads'));if(swept.finished||swept.expired||swept.missing)console.log(JSON.stringify({event:'evidence_swept',...swept}))}catch(error){console.error(JSON.stringify({event:'evidence_sweep_failed',error:error instanceof Error?error.message.slice(0,200):'unknown'}))}
+try{const reminded=check(await db.rpc('send_deadline_reminders'));if(reminded)console.log(JSON.stringify({event:'deadline_reminders_sent',count:reminded}))}catch(error){console.error(JSON.stringify({event:'deadline_reminders_failed',error:error instanceof Error?error.message.slice(0,200):String(error).slice(0,200)}))}
 const jobs=check(await db.rpc('claim_jobs',{batch_size:10}));
 for(const job of jobs){try{if(job.kind==='scan'){
 const evidence=check(await db.from('evidence').select('*').eq('id',job.payload.evidence_id).single());

@@ -16,6 +16,8 @@ async function signIn(browser:Browser,baseURL:string,uid:string,options:object){
   const jwt=[b64('{"alg":"HS256"}'),b64(JSON.stringify({sub:uid,exp,role:'authenticated'})),'signature'].join('.');
   const session={access_token:jwt,refresh_token:'refresh',token_type:'bearer',expires_in:3600,expires_at:exp,user:{id:uid,aud:'authenticated',role:'authenticated'}};
   const context=await browser.newContext(options);const host=new URL(baseURL).hostname;
+  // The phone install prompt would cover the bottom of forms; this journey is not about it.
+  await context.addInitScript(()=>localStorage.setItem('proven-install-dismissed',String(Date.now())));
   await context.addCookies([{name:`sb-${new URL(standin!).hostname.split('.')[0]}-auth-token`,value:'base64-'+b64(JSON.stringify(session)),domain:host,path:'/'}]);
   return context;
 }
@@ -27,6 +29,12 @@ const files={
   disguised:{name:'certificate.pdf',mimeType:'application/pdf',buffer:Buffer.from('<!doctype html><script>alert(1)</script>')},
   executable:{name:'setup.exe',mimeType:'application/x-msdownload',buffer:pad([0x4d,0x5a])},
 };
+// The verifier picker lists verifiers grouped by organisation; its value carries both ids.
+async function chooseVerifier(page:Page){
+  const picker=page.locator('label.field',{hasText:'Verifier'}).locator('select');
+  await picker.selectOption({label:'Test Verifier'});
+  await expect(picker).toHaveValue(`${ORG}|${VERIFIER}`);
+}
 const noOverflow=(page:Page)=>page.locator('body').evaluate(e=>e.scrollWidth<=window.innerWidth+1);
 
 test('a student attaches evidence, a verifier reviews it, and the student sees the feedback',async({browser,baseURL},testInfo)=>{
@@ -75,7 +83,7 @@ test('a student attaches evidence, a verifier reviews it, and the student sees t
   await expect(student.getByText(/\bVerified\b/)).toHaveCount(0);
 
   // 3. Verification cannot be requested while files await their check.
-  await student.getByLabel('Organisation ID').fill(ORG);await student.getByLabel('Assigned verifier ID').fill(VERIFIER);
+  await chooseVerifier(student);
   await student.getByRole('button',{name:'Request verification'}).click();
   await expect(student.locator('.form-error[role=alert]')).toContainText('awaiting their security check');
 
@@ -96,7 +104,7 @@ test('a student attaches evidence, a verifier reviews it, and the student sees t
   expect(open.headers().location).toMatch(/token=read-/);
 
   // 6. Request verification; four items are snapshotted with the request.
-  await student.getByLabel('Organisation ID').fill(ORG);await student.getByLabel('Assigned verifier ID').fill(VERIFIER);
+  await chooseVerifier(student);
   await student.getByRole('button',{name:'Request verification'}).click();
   await expect(student.getByText(/4 evidence item\(s\) at request/)).toBeVisible();
   const requestId=(await (await fetch(`${standin}/__control/state`)).json() as {verification_requests:{id:string;record_id:string}[]}).verification_requests.find(v=>v.record_id===recordId)!.id;

@@ -36,6 +36,12 @@ NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54330 NEXT_PUBLIC_SUPABASE_ANON_KEY=an
 E2E_SUPABASE_STANDIN=http://127.0.0.1:54330 npm run test:e2e -- tests/e2e/evidence.spec.ts
 ```
 
+The same stand-in serves `tests/e2e/opportunities.spec.ts` (find, filter, save, alert, apply with a required document; the recruiter's application view, editing and drafts). Its rules are tested against PostgreSQL in `tests/database/opportunities.sql`:
+
+```bash
+E2E_SUPABASE_STANDIN=http://127.0.0.1:54330 npm run test:e2e -- tests/e2e/opportunities.spec.ts
+```
+
 Neither replaces a staging run against real Supabase Storage and a real scanner.
 
 ## Rollback
