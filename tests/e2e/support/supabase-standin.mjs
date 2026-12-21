@@ -116,6 +116,8 @@ function evidenceChanged(r){
 }
 const rpc={
   check_rate_limit:()=>null,
+  // Active verifiers of verified organisations, never the caller (migration 0012).
+  verifier_directory(who){return db.memberships.filter(m=>m.role==='verifier'&&m.active&&m.user_id!==who.uid&&orgVerified(m.organisation_id)).map(m=>({organisation_id:m.organisation_id,organisation_name:db.organisations.find(o=>o.id===m.organisation_id).name,verifier_id:m.user_id,verifier_name:db.profiles.find(p=>p.id===m.user_id)?.full_name??''}))},
   opportunity_organisation(who,a){const o=opportunityOf(a.oid);const g=o&&db.organisations.find(x=>x.id===o.organisation_id);
     if(!o||!g||!((o.status==='published'&&g.status==='verified')||appliedTo(who.uid,o.id)||recruiterOf(who.uid,o.organisation_id)))return [];return [{name:g.name,verified:g.status==='verified'}]},
   apply_to_opportunity(who,a){
