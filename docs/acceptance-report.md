@@ -129,4 +129,4 @@ Implemented in migration `0019_worker_schedule.sql`, `scripts/worker-core.mjs` (
 
 Observed checks (local container): `tests/database/worker.sql` 12 checks and all other SQL suites passed; `tests/unit/worker.test.ts` 5 tests (kind selection, clean scan, integrity rejection without calling the scanner, retry backoff and the final `scan_failed`, purge and email opt-out), 243 unit tests in all; typecheck passed.
 
-Live project: migration 0019 applied, the `proven-worker` cron job is active, and the Vault and function secrets exist. Not yet verified live: the Edge Function deploy and a scheduled run. No malware scanner or email sender is configured, so scan and email jobs wait in the queue.
+Live project (21 Dec 2026): migration 0019 applied, the `worker` Edge Function deployed, and the `proven-worker` cron job runs every minute. Verified: calls without the secret or with a wrong one get 401; the scheduled call returns 200 with a run summary (uploads reconciled, reminders checked); the waiting scan job stays pending with no attempt used. No malware scanner or email sender is configured, so scan and email jobs wait in the queue.
