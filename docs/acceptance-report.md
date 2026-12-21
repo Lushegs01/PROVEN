@@ -122,3 +122,11 @@ Observed checks (local container):
 - `npm run typecheck` and `npm run build` passed.
 
 Not tested: a live Supabase project (PostgREST embedding and `or` filters, real row-level security through the API), notification email delivery, and the worker's reminder run on a schedule. Not implemented: recruiter note collaboration and alert digests (one notification is sent per matching posting).
+
+## Background worker (December 2026)
+
+Implemented in migration `0019_worker_schedule.sql`, `scripts/worker-core.mjs` (shared by `scripts/worker.mjs` and the `supabase/functions/worker` Edge Function). `claim_jobs` takes the job kinds a worker can finish, so scan and email jobs no longer use up their five attempts while their provider is unconfigured. pg_cron calls the Edge Function every minute through `public.invoke_worker()`, authenticated with a secret held in Vault and the function's secrets.
+
+Observed checks (local container): `tests/database/worker.sql` 12 checks and all other SQL suites passed; `tests/unit/worker.test.ts` 5 tests (kind selection, clean scan, integrity rejection without calling the scanner, retry backoff and the final `scan_failed`, purge and email opt-out), 243 unit tests in all; typecheck passed.
+
+Live project: migration 0019 applied, the `proven-worker` cron job is active, and the Vault and function secrets exist. Not yet verified live: the Edge Function deploy and a scheduled run. No malware scanner or email sender is configured, so scan and email jobs wait in the queue.

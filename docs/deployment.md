@@ -7,16 +7,29 @@ Release status: blocked pending live Supabase/service validation and outstanding
 3. Set canonical HTTPS origin, Supabase URL/public key, callback allowlist, SMTP, confirmation policy and MFA. Provision an initial administrator by reviewed database operator action, then grant scoped organisation staff authority. Maintain a break-glass access procedure.
 4. Configure scanner, email sender and credential keys with processor/security approval. Inject secrets at runtime. Use a managed key service before production credential issuance. Test infected, interrupted and repeated uploads; evidence must stay inaccessible before a clean verdict.
 5. Run `npm ci`, `npm test`, `npm run typecheck`, `npm run build`. Start with `npm start` on the platform's port. Place a TLS reverse proxy in front and preserve trusted Host/Origin routing. Set `NEXT_PUBLIC_APP_URL` explicitly.
-6. Schedule the worker every minute. Monitor pending/running/failed jobs, scan latency, provider outcomes and failed retries. Export audit chain heads to a separately controlled store daily.
+6. Schedule the worker every minute (see "Background worker" below). Monitor pending/running/failed jobs, scan latency, provider outcomes and failed retries. Export audit chain heads to a separately controlled store daily.
 7. Run all fourteen complete browser journeys with confirmed accounts and two isolated organisations. Include direct PostgREST mutation attacks, real Storage policies, revoked shares and expired credentials. Record evidence in the acceptance report. Complete accessibility, network-failure and load tests.
 8. Configure encrypted backups and point-in-time recovery on a plan that supports it. Back up private objects separately; database backups alone do not contain Storage object bytes. Protect signing keys separately and verify a restore into a new isolated project before launch.
 9. Monitor error rate, API/search p95, availability, security events, queue age and delivery failures. The prompt's latency/availability figures are targets, not measured achievements. Define pilot load before benchmarking.
+
+## Background worker
+
+Migration `0019_worker_schedule.sql` enables `pg_net` and schedules the pg_cron job `proven-worker` every minute. It calls `public.invoke_worker()`, which POSTs to the `worker` Edge Function with a shared secret. One-time setup per project:
+
+1. Deploy the function without JWT verification (it checks its own secret): `supabase functions deploy worker --no-verify-jwt`.
+2. Generate a random secret. Save it as the Edge Function secret `WORKER_SECRET` (`supabase secrets set WORKER_SECRET=…`) and in Vault, with the function URL:
+   `select vault.create_secret('https://<ref>.supabase.co/functions/v1/worker','worker_url');`
+   `select vault.create_secret('<secret>','worker_secret');`
+   Until both Vault entries exist, each scheduled call is skipped with a warning.
+3. Optional providers, as Edge Function secrets: `MALWARE_SCAN_URL` and `MALWARE_SCAN_API_KEY` (evidence scanning), `RESEND_API_KEY` and `EMAIL_FROM` (email). The function gets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from Supabase automatically.
+
+Each run reconciles evidence uploads, sends deadline reminders and processes up to five jobs. Check runs with `select * from cron.job_run_details order by start_time desc limit 20`, the HTTP results with `select * from net._http_response order by created desc limit 20`, and the queue with `select kind,status,attempts,last_error from background_jobs where status<>'done'`. To pause the worker: `select cron.unschedule('proven-worker')`.
 
 ## Evidence uploads
 
 - Apply migration `0010_evidence_attachments.sql`. It makes the `evidence` bucket private with a 50 MB per-file limit and the twelve accepted types. Supabase's project-wide upload limit (Storage settings) must be at least as large as any per-type limit you set.
 - The web server needs `SUPABASE_SERVICE_ROLE_KEY` for the upload content check at finalisation; without it the check is skipped and the worker's full check still applies.
-- The worker (`npm run worker`, every minute) needs `SUPABASE_SERVICE_ROLE_KEY`, `MALWARE_SCAN_URL` and `MALWARE_SCAN_API_KEY`. Without a scanner, files stay `Awaiting security check` and cannot be opened or submitted for verification. Each run first sweeps unfinished uploads, then processes scan and purge jobs.
+- The worker (the Edge Function or `npm run worker`, every minute) needs `SUPABASE_SERVICE_ROLE_KEY`, `MALWARE_SCAN_URL` and `MALWARE_SCAN_API_KEY`. Without a scanner, scan jobs stay queued and files stay `Awaiting security check` and cannot be opened or submitted for verification. Each run first sweeps unfinished uploads, then processes scan and purge jobs.
 - Change limits without a release by updating, as a database operator, `evidence_formats` (`enabled`, `max_bytes` per type), `evidence_settings` (`max_items_per_record`, `user_quota_bytes`, `verification_min_items`, `stale_upload_hours`) and `evidence_requirements` (minimum items per claim category). Raising a size above 50 MB also needs the bucket's `file_size_limit` and the project upload limit raised; files above about 50 MB need resumable uploads, which are not implemented.
 - Storage CORS must allow PUT from the app origin (Supabase allows this by default).
 
