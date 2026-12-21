@@ -126,3 +126,31 @@ test('a candidate saves and applies with a required document; the recruiter revi
   await candidate.goto(`/workspace/opportunities?q=${encodeURIComponent('Draft role')}`);
   await expect(candidate.getByText(draft)).toHaveCount(0);
 });
+
+test('listings from other sites are labelled, filterable and open the original site',async({browser,baseURL},testInfo)=>{
+  const seed=await (await fetch(`${standin}/__control/seed-opportunity`,{method:'POST',body:JSON.stringify({label:`outside-${testInfo.project.name}-${Date.now().toString(36)}`})})).json() as {candidate:string};
+  const page=await (await signIn(browser,baseURL!,seed.candidate,testInfo.project.use)).newPage();
+  await page.goto('/workspace/opportunities');
+  // The PROVEN view previews the newest outside listings and links to the full view.
+  const preview=page.getByRole('region',{name:'From other sites'});
+  await expect(preview.getByRole('link',{name:/Mechanical engineering intern/})).toBeVisible();
+  await expect(page.getByRole('link',{name:'On PROVEN'})).toHaveAttribute('aria-current','page');
+  await page.getByRole('link',{name:'From other sites',exact:true}).click();
+  await expect(page).toHaveURL(/source=external/);
+  await expect(page.getByRole('note')).toContainText('PROVEN has not verified these employers');
+  const listing=page.getByRole('link',{name:/Mechanical engineering intern/});
+  await expect(listing).toHaveAttribute('href','https://ng.jooble.org/jdp/1001');
+  await expect(listing).toHaveAttribute('target','_blank');
+  await expect(listing).toHaveAttribute('rel',/noopener/);
+  await expect(page.getByText('via Jooble').first()).toBeVisible();
+  // Filters that apply to outside listings; discipline, level and saved are not offered.
+  await expect(page.getByLabel('Discipline')).toHaveCount(0);
+  await page.getByLabel('Type').selectOption('Graduate trainee');
+  await page.getByRole('button',{name:'Search'}).click();
+  await expect(page).toHaveURL(/source=external.*type=Graduate/);
+  await expect(page.getByRole('link',{name:/Graduate trainee, finance/})).toBeVisible();
+  await expect(page.getByRole('link',{name:/Mechanical engineering intern/})).toHaveCount(0);
+  expect(await noOverflow(page)).toBe(true);
+  await page.screenshot({path:testInfo.outputPath('outside-listings.png'),fullPage:true});
+});
+

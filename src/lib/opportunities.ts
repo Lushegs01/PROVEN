@@ -66,6 +66,27 @@ export function decodeCursor(value:unknown):{deadline:string;id:string}|null{
 /** The PostgREST "or" filter for rows after a cursor. Values are quoted: timestamps contain reserved characters. */
 export function afterCursorFilter(c:{deadline:string;id:string}){return `deadline.gt."${c.deadline}",and(deadline.eq."${c.deadline}",id.gt.${c.id})`}
 
+/** Opportunities from other sites, stored by the background worker (migration 0020). Apply links open the source. */
+export type ExternalRow={id:string;source:string;title:string;company:string;location:string;snippet:string;salary:string;type:string;work_mode:string;url:string;listed_at:string};
+export const externalSourceNames:Record<string,string>={jooble:'Jooble'};
+export const sourceName=(source:string)=>externalSourceNames[source]??source;
+/** The query string for the "From other sites" view. Discipline, level and saved do not apply to outside listings. */
+export function externalQuery(f:Filters,after?:string){
+  const p=new URLSearchParams({source:'external'});
+  for(const [k,v] of [['q',f.q],['type',f.type],['mode',f.mode],['location',f.location]] as const)if(v)p.set(k,v);
+  if(after)p.set('after',after);return `?${p.toString()}`;
+}
+export const hasExternalFilters=(f:Filters)=>Boolean(f.q||f.type||f.mode||f.location);
+/** Keyset paging over (listed_at, id), newest first. */
+export const encodeExternalCursor=(row:{listed_at:string;id:string})=>encodeCursor({deadline:row.listed_at,id:row.id});
+export function decodeExternalCursor(value:unknown){const c=decodeCursor(value);return c?{listed_at:c.deadline,id:c.id}:null}
+export function beforeExternalCursorFilter(c:{listed_at:string;id:string}){return `listed_at.lt."${c.listed_at}",and(listed_at.eq."${c.listed_at}",id.lt.${c.id})`}
+/** "Listed today", "Listed 3 days ago". */
+export function listedAgo(date:string,now=new Date()){
+  const days=Math.floor((now.getTime()-new Date(date).getTime())/864e5);
+  return days<1?'Listed today':days===1?'Listed yesterday':`Listed ${days} days ago`;
+}
+
 /** When a posting closes, in West Africa Time, to the minute. */
 export function formatDeadline(date:string){return new Intl.DateTimeFormat('en-NG',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Africa/Lagos'}).format(new Date(date))+' WAT'}
 /** "Closes today", "3 days left" and so on; null once closed. */
