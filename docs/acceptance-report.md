@@ -46,7 +46,7 @@ None of these is labelled a full release pass without the complete configured br
 - Supabase project URL/public key, live Auth/SMTP and private Storage service.
 - Supabase service-role adapter for signing registration and background work.
 - Real organisations, reviewed authority sources and staff memberships.
-- Scanner endpoint and processor approval; files remain unscanned without it.
+- Scanner endpoint and processor approval. Without one, files are released after integrity and type checks only, and labelled as not antivirus-scanned.
 - Transactional sender credentials/domain and delivery/bounce processing.
 - Signing/public keys, trusted issuer URI, managed key custody and rotation.
 - Production host, canonical HTTPS origin, monitoring, backup/PITR and scheduled workers.
@@ -55,7 +55,7 @@ None of these is labelled a full release pass without the complete configured br
 
 These are engineering gaps, not features silently excluded from the requested initial scope:
 
-1. Dedicated onboarding wizard; richer independently editable profile sections, photo management and professional link editing. Current education adds provisional historical affiliations but has no browser verification/transfer/correction management.
+1. Done (migration 0021): a four-step first-time setup at `/workspace/welcome`, reached after the first confirmed sign-in and from an overview reminder. Still open: richer independently editable profile sections, photo management and professional link editing. Education entries can be added with end dates, edited (which drops any confirmation), deleted, sent to a verifier or institution administrator of a verified institution for confirmation, withdrawn, and confirmed or refused with a reason from the verification console; transfer workflows are still open.
 2. Institution/department/programme directory administration and documented affiliation verification UI. No authoritative recognition data has been invented. The SQL reference model exists; operational data is not populated.
 3. Organisation supporting-document collection, team email invitations, membership removal and a fully separate institution analytics/admin workflow. Current scoped staff grants and organisation review use operator-provided IDs. The organisation metrics RPC exists but comprehensive role-specific analytics screens do not.
 4. Competency classification derived across every evidence/assessment/credential relationship. Current skills UI correctly labels selected skills self-reported; assessment results stay separate. Assessment-to-credential mapping and fine-grained result sharing require completion.
@@ -139,3 +139,11 @@ Observed checks (local container): `tests/database/external.sql` 28 checks (sync
 
 Not tested: the real Jooble API (no key yet), whether a Jooble key for Nigeria exists and which API address it uses, and a scheduled refresh on the live project.
 
+
+## Onboarding, education confirmation and uploads without a scanner (21 Dec 2026)
+
+- **Uploads without a scanner:** the worker now always handles scan jobs. With no scanner configured, a file whose size, SHA-256 and leading bytes match the upload is released (`scan_status = 'clean'`, `scan_detail = 'basic_checks'`); a mismatch is still rejected. The evidence badge says which checks a file passed. Migration `0022_basic_checks_scan_detail.sql` allows that `scan_detail` value; without it the first live run failed on the `evidence_scan_detail_check` constraint, which no test had exercised. `tests/database/evidence.sql` now covers it, and the worker records a database error's code and message instead of `[object Object]`.
+- **Education:** migration `0021_onboarding_education.sql` adds statuses `Provisional`, `Pending`, `Verified` and `Not confirmed`; only the holder can add, edit or delete their entries, and only through named columns; confirmation goes through security-definer functions to an active verifier or institution administrator of a verified institution, who decides from the verification console. Editing a confirmed entry drops the confirmation; every change is audited.
+- **First-time setup:** `/workspace/welcome`, reached after the first confirmed sign-in, and an overview reminder until the person finishes or chooses "Not now" (`profiles.onboarded_at`).
+
+Observed checks (local container): `tests/database/education.sql` 32 checks and every other SQL suite passed; 269 unit tests passed (12 new); `tests/e2e/onboarding.spec.ts` (setup, education request, verifier confirmation) passed on desktop and phone with the rest of the browser suite (57 passed, 1 skipped).

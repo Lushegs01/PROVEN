@@ -80,12 +80,17 @@ export function evidenceState(e:Pick<EvidenceRow,'kind'|'upload_status'|'scan_st
   if(e.scan_status==='scan_failed')return 'scan_failed';
   return 'awaiting_scan';
 }
+/** What a file's security check covered: the built-in checks alone, or also an external malware scan. */
+export function checkSummary(e:Pick<EvidenceRow,'kind'|'scan_status'|'scan_detail'>){
+  if(e.kind!=='file'||e.scan_status!=='clean')return null;
+  return e.scan_detail==='basic_checks'?'Checked for file type and integrity. Not scanned by an antivirus service.':'Checked for file type and integrity, and scanned for malware.';
+}
 export const STATE_TEXT:Record<EvidenceState,{label:string;help:string;tone:'neutral'|'progress'|'good'|'bad'}>={
   uploading:{label:'Upload not finished',help:'The file has not finished uploading. Retry with the same file, or remove it.',tone:'bad'},
   upload_failed:{label:'Upload failed',help:'The stored file is missing or incomplete. Remove it and upload the file again.',tone:'bad'},
   processing:{label:'Processing',help:'Confirming the upload.',tone:'progress'},
-  awaiting_scan:{label:'Awaiting security check',help:'Files stay private and unavailable to anyone, including you, until the security check passes. This usually takes a few minutes.',tone:'progress'},
-  available:{label:'Ready for review',help:'Passed upload and security checks. This does not mean the claim is verified.',tone:'good'},
+  awaiting_scan:{label:'Awaiting security check',help:'Files stay private and unavailable to anyone, including you, until the security check passes. This usually takes a minute or two.',tone:'progress'},
+  available:{label:'Ready for review',help:'Passed the upload checks. This does not mean the claim is verified.',tone:'good'},
   quarantined:{label:'Quarantined',help:'The security scan flagged this file. It cannot be opened or shared. Remove it.',tone:'bad'},
   rejected:{label:'Rejected',help:'The file’s contents did not match its type or the file that was uploaded. Remove it and upload the original.',tone:'bad'},
   scan_failed:{label:'Security check unavailable',help:'The check could not finish. Retry the check; the file stays private until it passes.',tone:'bad'},

@@ -9,14 +9,20 @@ export class PermanentJobError extends Error {}
 /** Attempts before a job fails for good. claim_jobs counts the current attempt. */
 export const MAX_ATTEMPTS = 5;
 
+/** Whether an external malware scanner is configured. Without one, uploads get the built-in checks only. */
+export const scannerConfigured = (env) => Boolean(env.MALWARE_SCAN_URL && env.MALWARE_SCAN_API_KEY);
+
+/** scan_detail of a file released after the built-in checks alone (no external malware scan). */
+export const BASIC_CHECKS = 'basic_checks';
+
 /**
  * The job kinds this worker can finish with the configuration it has. Jobs of other kinds stay queued,
- * untouched, until their provider is configured: a missing scanner or email key must not use up attempts.
+ * untouched, until their provider is configured: a missing email key must not use up attempts.
+ * Scans always run: with no scanner configured, a file is released once its built-in checks pass.
  * @param {Record<string, string | undefined>} env
  */
 export function configuredKinds(env) {
-  const kinds = ['purge_evidence'];
-  if (env.MALWARE_SCAN_URL && env.MALWARE_SCAN_API_KEY) kinds.push('scan');
+  const kinds = ['purge_evidence', 'scan'];
   if (env.RESEND_API_KEY && env.EMAIL_FROM) kinds.push('email');
   return kinds;
 }
@@ -31,7 +37,9 @@ function check(result) {
   return result.data;
 }
 
-const message = (error) => (error instanceof Error ? error.message : String(error ?? 'unknown')).slice(0, 200);
+const message = (error) => (error instanceof Error ? error.message
+  : typeof error?.message === 'string' ? [error.code, error.message].filter(Boolean).join(': ')
+  : String(error ?? 'unknown')).slice(0, 200);
 
 async function sha256Hex(bytes) {
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
@@ -52,6 +60,11 @@ async function scan(db, env, job, fetchImpl) {
   if (!signatureMatches(evidence.mime_type, bytes.subarray(0, SIGNATURE_BYTES))) {
     check(await db.rpc('record_evidence_scan', {eid: evidence.id, verdict: 'rejected', detail: 'content_mismatch'}));
     throw new PermanentJobError('File signature mismatch');
+  }
+  // No external scanner: the size, fingerprint and file-type checks above are the whole check.
+  if (!scannerConfigured(env)) {
+    check(await db.rpc('record_evidence_scan', {eid: evidence.id, verdict: 'clean', detail: BASIC_CHECKS}));
+    return 'done';
   }
   const response = await fetchImpl(env.MALWARE_SCAN_URL, {
     method: 'POST',

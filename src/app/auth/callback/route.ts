@@ -10,7 +10,13 @@ export async function GET(request:Request){
   const url=new URL(request.url);const code=url.searchParams.get('code');
   if(code){
     const db=await database();const {error}=await db.auth.exchangeCodeForSession(code);
-    if(!error)return redirect(url.searchParams.get('next')==='/reset-password'?'/reset-password':'/workspace/profile');
+    if(!error){
+      if(url.searchParams.get('next')==='/reset-password')return redirect('/reset-password');
+      // First sign-in (email confirmation or a new Google account): start the guided setup.
+      const {data:{user}}=await db.auth.getUser();
+      const {data:profile}=user?await db.from('profiles').select('onboarded_at').eq('id',user.id).maybeSingle():{data:null};
+      return redirect(profile&&!profile.onboarded_at?'/workspace/welcome':'/workspace/profile');
+    }
   }
   // A provider that was cancelled or refused returns ?error=… instead of a code.
   return redirect(`/login?error=${!code&&url.searchParams.has('error')?'oauth':'confirmation'}`);
