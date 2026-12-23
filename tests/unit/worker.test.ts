@@ -75,6 +75,15 @@ describe('background worker', () => {
     expect(summary.failed).toBe(1);
   });
 
+  it('records a database error’s message, not "[object Object]"', async () => {
+    const evidence = {id: 'e1', scan_status: 'unscanned', upload_status: 'uploaded', storage_path: 'u/f.pdf', size_bytes: PDF.length, sha256: await sha256(PDF), mime_type: 'application/pdf'};
+    const {db, calls} = fakeDb({jobs: [{id: 'j1', kind: 'scan', attempts: 1, payload: {evidence_id: 'e1'}}], evidence});
+    const rpc = db.rpc;
+    db.rpc = async (name: string, args?: unknown) => name === 'record_evidence_scan' ? (calls.rpc.push([name, args]), {data: null, error: {code: '23514', message: 'violates check constraint'}} as never) : rpc(name, args);
+    expect(await runWorker({db, env: {}, log: quiet, fetch: async () => new Response('{}')})).toMatchObject({retrying: 1});
+    expect(calls.updates.at(-1)?.[0]).toMatchObject({status: 'pending', last_error: '23514: violates check constraint'});
+  });
+
   it('retries a failing scan with backoff, then marks the evidence scan_failed on the last attempt', async () => {
     const evidence = {id: 'e1', scan_status: 'unscanned', upload_status: 'uploaded', storage_path: 'u/f.pdf', size_bytes: PDF.length, sha256: await sha256(PDF), mime_type: 'application/pdf'};
     const down = async () => new Response('busy', {status: 503});

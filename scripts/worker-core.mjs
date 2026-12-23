@@ -37,7 +37,9 @@ function check(result) {
   return result.data;
 }
 
-const message = (error) => (error instanceof Error ? error.message : String(error ?? 'unknown')).slice(0, 200);
+const message = (error) => (error instanceof Error ? error.message
+  : typeof error?.message === 'string' ? [error.code, error.message].filter(Boolean).join(': ')
+  : String(error ?? 'unknown')).slice(0, 200);
 
 async function sha256Hex(bytes) {
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
